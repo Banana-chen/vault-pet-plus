@@ -904,6 +904,16 @@ const BREEDS = [
       { key: 'hourglass3', need: { level: 35, focus: 30, chars: 160_000 } },
     ],
   },
+  // ── 2026-12-05 하나 더 ──
+  // 삿갓: 접힌 귀, 통통한 줄무늬 몸, 초록 목걸이, 흰 삿갓. 삿갓 아래서 가만히 앉아 있듯 집중 세션을 끝내면 자란다
+  {
+    key: 'kasa', rarity: 'common', fur: 'choco', ears: 'fold', meet: ['focus3', 'focus10', 'focus20', 'weekend'],
+    stages: [
+      { key: 'kasa', need: { level: 1 } },
+      { key: 'kasa2', need: { level: 12, focus: 5 } },
+      { key: 'kasa3', need: { level: 30, focus: 20 } },
+    ],
+  },
 ];
 
 // 단계 전용 모션 (kit/motions.js 의 이름). 2단계부터, 심심할 때 세트 전용 모션처럼 저절로 섞여 나온다 (plugin/host.js idlePool).
@@ -923,6 +933,7 @@ const STAGE_MOTIONS = {
   dragon2: ['fireup'], dragon3: ['rocket', 'fireup', 'aura'],
   lark2: ['stretch'], lark3: ['glowup', 'hooray', 'stretch'],
   hourglass2: ['tapfoot'], hourglass3: ['coffee', 'aura', 'tapfoot'],
+  kasa2: ['teatime', 'ramenslurp'], kasa3: ['pray', 'calligraphy', 'aura'],
 };
 
 const START_BREED = 'cheese';
@@ -971,6 +982,7 @@ const TRIGGERS = [
   ['dawn', (m) => m.dawn],
   ['focus3', (m) => m.focusTotal >= 3],
   ['focus10', (m) => m.focusTotal >= 10],
+  ['focus20', (m) => m.focusTotal >= 20], // 2026-12-05 삿갓 고양이와 함께 (옛 저장에도 새 표가 생기게)
   ['weekend', (m) => m.weekend],
   ['notes3', (m) => m.notesToday >= 3],
   ['notes5', (m) => m.notesToday >= 5],
@@ -25745,6 +25757,7 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'breed.lark': '종달새 고양이', 'breed.hourglass': '모래시계 고양이',
       'stage.lark': '종달새 고양이', 'stage.lark2': '아침해 종달새', 'stage.lark3': '햇살 종달새',
       'stage.hourglass': '모래시계 고양이', 'stage.hourglass2': '흐르는 모래시계', 'stage.hourglass3': '시간지기 모래시계',
+      'breed.kasa': '삿갓 고양이', 'stage.kasa': '삿갓 고양이', 'stage.kasa2': '길 떠난 삿갓 고양이', 'stage.kasa3': '선승 삿갓 고양이',
       'need.links': '링크', 'need.correct': '이은 카드', 'need.chars': '글자', 'need.nights': '밤에 쓴 날', 'need.days': '쓴 날', 'need.dawns': '아침에 쓴 날', 'need.focus': '집중 세션',
       'home.toNextAny': '<b>{stage}</b>까지: {list}',
       'cats.title': '고양이 도감',
@@ -25847,6 +25860,7 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'breed.lark': 'Lark cat', 'breed.hourglass': 'Hourglass cat',
       'stage.lark': 'Lark cat', 'stage.lark2': 'Sunrise lark', 'stage.lark3': 'Sunbeam lark',
       'stage.hourglass': 'Hourglass cat', 'stage.hourglass2': 'Sandfall hourglass', 'stage.hourglass3': 'Timekeeper',
+      'breed.kasa': 'Bamboo hat cat', 'stage.kasa': 'Bamboo hat cat', 'stage.kasa2': 'Wandering pilgrim', 'stage.kasa3': 'Zen master',
       'need.links': 'links', 'need.correct': 'connections', 'need.chars': 'chars', 'need.nights': 'late nights', 'need.days': 'writing days', 'need.dawns': 'early mornings', 'need.focus': 'focus sessions',
       'home.toNextAny': 'To <b>{stage}</b>: {list}',
       'cats.title': 'Cat catalog',
@@ -25949,6 +25963,7 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'breed.lark': '雲雀貓', 'breed.hourglass': '沙漏貓',
       'stage.lark': '雲雀貓', 'stage.lark2': '晨曦雲雀貓', 'stage.lark3': '日光雲雀貓',
       'stage.hourglass': '沙漏貓', 'stage.hourglass2': '流沙沙漏貓', 'stage.hourglass3': '時之守護沙漏貓',
+      'breed.kasa': '斗笠貓', 'stage.kasa': '斗笠貓', 'stage.kasa2': '行腳斗笠貓', 'stage.kasa3': '禪師斗笠貓',
       'need.links': '連結', 'need.correct': '串連', 'need.chars': '字數', 'need.nights': '深夜寫作天數', 'need.days': '寫作天數', 'need.dawns': '早晨寫作天數', 'need.focus': '專注時段',
       'home.toNextAny': '距 <b>{stage}</b>：{list}',
       'cats.title': '貓咪圖鑑',
@@ -26051,6 +26066,7 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'breed.lark': 'Кошка-жаворонок', 'breed.hourglass': 'Песочная кошка',
       'stage.lark': 'Кошка-жаворонок', 'stage.lark2': 'Жаворонок зари', 'stage.lark3': 'Солнечный жаворонок',
       'stage.hourglass': 'Песочная кошка', 'stage.hourglass2': 'Струящийся песок', 'stage.hourglass3': 'Хранительница времени',
+      'breed.kasa': 'Кошка в соломенной шляпе', 'stage.kasa': 'Кошка в соломенной шляпе', 'stage.kasa2': 'Странница в шляпе', 'stage.kasa3': 'Дзен-мастер',
       'need.links': 'ссылки', 'need.correct': 'связи', 'need.chars': 'символы', 'need.nights': 'поздние вечера', 'need.days': 'дни письма', 'need.dawns': 'ранние утра', 'need.focus': 'сеансы концентрации',
       'home.toNextAny': 'До <b>{stage}</b>: {list}',
       'cats.title': 'Каталог кошек',
@@ -43071,6 +43087,7 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'breed.lark': '종달새 고양이', 'breed.hourglass': '모래시계 고양이',
       'stage.lark': '종달새 고양이', 'stage.lark2': '아침해 종달새', 'stage.lark3': '햇살 종달새',
       'stage.hourglass': '모래시계 고양이', 'stage.hourglass2': '흐르는 모래시계', 'stage.hourglass3': '시간지기 모래시계',
+      'breed.kasa': '삿갓 고양이', 'stage.kasa': '삿갓 고양이', 'stage.kasa2': '길 떠난 삿갓 고양이', 'stage.kasa3': '선승 삿갓 고양이',
       'need.links': '링크', 'need.correct': '이은 카드', 'need.chars': '글자', 'need.nights': '밤에 쓴 날', 'need.days': '쓴 날', 'need.dawns': '아침에 쓴 날', 'need.focus': '집중 세션',
       'home.toNextAny': '<b>{stage}</b>까지: {list}',
       'cats.title': '고양이 도감',
@@ -43173,6 +43190,7 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'breed.lark': 'Lark cat', 'breed.hourglass': 'Hourglass cat',
       'stage.lark': 'Lark cat', 'stage.lark2': 'Sunrise lark', 'stage.lark3': 'Sunbeam lark',
       'stage.hourglass': 'Hourglass cat', 'stage.hourglass2': 'Sandfall hourglass', 'stage.hourglass3': 'Timekeeper',
+      'breed.kasa': 'Bamboo hat cat', 'stage.kasa': 'Bamboo hat cat', 'stage.kasa2': 'Wandering pilgrim', 'stage.kasa3': 'Zen master',
       'need.links': 'links', 'need.correct': 'connections', 'need.chars': 'chars', 'need.nights': 'late nights', 'need.days': 'writing days', 'need.dawns': 'early mornings', 'need.focus': 'focus sessions',
       'home.toNextAny': 'To <b>{stage}</b>: {list}',
       'cats.title': 'Cat catalog',
@@ -43275,6 +43293,7 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'breed.lark': '雲雀貓', 'breed.hourglass': '沙漏貓',
       'stage.lark': '雲雀貓', 'stage.lark2': '晨曦雲雀貓', 'stage.lark3': '日光雲雀貓',
       'stage.hourglass': '沙漏貓', 'stage.hourglass2': '流沙沙漏貓', 'stage.hourglass3': '時之守護沙漏貓',
+      'breed.kasa': '斗笠貓', 'stage.kasa': '斗笠貓', 'stage.kasa2': '行腳斗笠貓', 'stage.kasa3': '禪師斗笠貓',
       'need.links': '連結', 'need.correct': '串連', 'need.chars': '字數', 'need.nights': '深夜寫作天數', 'need.days': '寫作天數', 'need.dawns': '早晨寫作天數', 'need.focus': '專注時段',
       'home.toNextAny': '距 <b>{stage}</b>：{list}',
       'cats.title': '貓咪圖鑑',
@@ -43377,6 +43396,7 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'breed.lark': 'Кошка-жаворонок', 'breed.hourglass': 'Песочная кошка',
       'stage.lark': 'Кошка-жаворонок', 'stage.lark2': 'Жаворонок зари', 'stage.lark3': 'Солнечный жаворонок',
       'stage.hourglass': 'Песочная кошка', 'stage.hourglass2': 'Струящийся песок', 'stage.hourglass3': 'Хранительница времени',
+      'breed.kasa': 'Кошка в соломенной шляпе', 'stage.kasa': 'Кошка в соломенной шляпе', 'stage.kasa2': 'Странница в шляпе', 'stage.kasa3': 'Дзен-мастер',
       'need.links': 'ссылки', 'need.correct': 'связи', 'need.chars': 'символы', 'need.nights': 'поздние вечера', 'need.days': 'дни письма', 'need.dawns': 'ранние утра', 'need.focus': 'сеансы концентрации',
       'home.toNextAny': 'До <b>{stage}</b>: {list}',
       'cats.title': 'Каталог кошек',
@@ -49951,6 +49971,70 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
     },
   );
 
+  /* ── 삿갓: 접힌 귀 · 통통한 줄무늬 몸 · 초록 목걸이 · 흰 삿갓 → 길 떠난 삿갓(도롱이 · 봇짐 지팡이) → 선승 삿갓(붉은 턱끈 · 염주 · 먹 원상 · 꽃잎) ── */
+  const HAT = { W: '#f6efdd', w: '#dccfae', E: '#a08c62' };
+  const KASA_HEAD = ['.OBBBSBSBSBBBO.', '.OBBBBBSBBBBBO.', '.OBBBBBBBBBBBO.', 'OBBBBBBBBBBBBBO', 'OBBBBBBBBBBBBBO'];
+  const KASA_SIDE = ['OBSBBBMMMBBBSBO', 'OBBSBBMMMBBSBBO'];
+  const KASA_FEET = ['.OBBOOBBBOOBBO.', '..OO..OOO..OO..'];
+  const KASA_E = { eye: { w: 2, h: 2, spread: 3, dy: 0 } };
+  // 흰 삿갓: 귀를 덮는 넓은 챙과 뾰족한 꼭지 (왼쪽이 밝다). 잘 때도 쓴 채로
+  function kasaHat(g, a) {
+    this.pattern(['.......W.......', '......WWw......', '.....WWWww.....', '....WWWWwww....', '...WWWWWwwww...', 'EWWWWWWWwwwwwwE'], a.hx - 7, a.top - 5, HAT);
+  }
+  // 초록 목걸이
+  function kasaCollar(g, a) {
+    this.pattern(['GGGGgGGGG'], a.hx - 4, a.neck, { G: '#8dc63f', g: '#4f8f2a' });
+  }
+  const kasa1 = form([...KASA_HEAD, KASA_SIDE[0], KASA_SIDE[1], KASA_SIDE[0], ...KASA_FEET], { x: 13, y: 5, rows: ['.OO.', 'OBBO', 'OSSO', 'OBBO', 'OSSO', '.OO.'] }, { ...KASA_E, mark: marks(kasaHat, kasaCollar) });
+  const STRAW = { S: '#d9b86a', s: '#b08f3e' };
+  // 어깨에 두른 도롱이: 목 아래 짚 한 줄과 양옆으로 늘어진 가닥
+  function kasaCape(g, a) {
+    this.pattern(['sSsSsSsSsSs', 'S.s.....S.s', 's.......s..'], a.hx - 5, a.neck + 1, STRAW, false);
+  }
+  // 왼쪽 어깨 뒤 지팡이와 끝에 매단 봇짐 (가끔 흔들린다)
+  function kasaStaff(g, a, t) {
+    const K = '#6b4a2a';
+    const x = a.left - 2;
+    for (let y = a.neck - 7; y < a.ground; y++) this.px(x, y, K, false);
+    // 봇짐은 삿갓 챙 바깥, 지팡이 왼쪽에 매달린다 (가끔 흔들린다)
+    const sw = per(t, 1.2, 0.6) ? 0 : 1;
+    this.pattern(['.RR.', 'RrRR', 'RRRR', '.RR.'], x - 4 + sw, a.neck - 5, { R: '#c9473a', r: '#f0d8b0' }, false);
+  }
+  const kasa2 = form(
+    [...KASA_HEAD, KASA_SIDE[0], KASA_SIDE[1], KASA_SIDE[0], KASA_SIDE[1], ...KASA_FEET],
+    { x: 13, y: 4, rows: ['.OO.', 'OBBO', 'OSSO', 'OBBO', 'OSSO', 'OBBO', '.OO.'] },
+    { ...KASA_E, back: awake(kasaStaff), mark: marks(kasaHat, awake(kasaCape), kasaCollar) },
+  );
+  // 챙 양끝에서 내려오는 붉은 턱끈과 술
+  function kasaCord(g, a) {
+    const R = '#c9473a';
+    for (const x of [a.hx - 7, a.hx + 7]) {
+      this.px(x, a.top + 1, R, false);
+      this.px(x, a.top + 2, R, false);
+      this.pattern(['R', 'R'], x, a.top + 3, { R: '#e8705f' }, false);
+    }
+  }
+  // 목에 건 염주 (목걸이 아래 한 줄)
+  function kasaBeads(g, a) {
+    this.pattern(['K.k.K.k.K.k.K'], a.hx - 6, a.neck + 2, { K: '#4a2a16', k: '#8a5a32' }, false);
+  }
+  const kasa3 = form(
+    [...KASA_HEAD, KASA_SIDE[0], KASA_SIDE[1], KASA_SIDE[0], KASA_SIDE[1], KASA_SIDE[0], ...KASA_FEET],
+    { x: 13, y: 3, rows: ['.OO.', 'OBBO', 'OSSO', 'OBBO', 'OSSO', 'OBBO', 'OSSO', '.OO.'] },
+    {
+      ...KASA_E,
+      sparkle: '#fff7e6',
+      // 머리 뒤 먹으로 그린 원상(圓相): 오른쪽 위가 트여 있다
+      back: awake(function (g, a) {
+        for (let k = 2; k < 20; k++) {
+          const ang = (k * Math.PI * 2) / 20 - Math.PI / 2;
+          this.px(a.hx + Math.cos(ang) * 11, a.top + 3 + Math.sin(ang) * 10, k % 3 ? '#2a2a2a' : '#4a4a4a', false);
+        }
+      }),
+      mark: marks(kasaHat, awake(kasaCord), kasaCollar, awake(kasaBeads), orbit('#ffb7c5', 3, 13, 0.7)),
+    },
+  );
+
   Object.assign(S.STAGE, {
     cat: cheese1, cat2: cheese2, cat3: cheese3,
     puff: puffBase, puff2, puff3,
@@ -49966,6 +50050,7 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
     dragon: dragon1, dragon2, dragon3,
     lark: lark1, lark2, lark3,
     hourglass: hourglass1, hourglass2, hourglass3,
+    kasa: kasa1, kasa2, kasa3,
   });
   S.STAGES = Object.keys(S.STAGE);
 })(window);

@@ -15,8 +15,8 @@ const test = (name, fn) => tests.push({ name, fn });
 
 /* ── 품종 ── */
 
-test('breeds: 14 품종, 처음 고양이는 원래 진화 조건 그대로, 품종마다 단계 열쇠가 겹치지 않는다', () => {
-  assert.strictEqual(BREEDS.length, 14);
+test('breeds: 15 품종, 처음 고양이는 원래 진화 조건 그대로, 품종마다 단계 열쇠가 겹치지 않는다', () => {
+  assert.strictEqual(BREEDS.length, 15);
   const cheese = breedOf('cheese');
   assert.deepStrictEqual(cheese.stages.map((s) => s.key), ['cat', 'cat2', 'cat3']);
   assert.deepStrictEqual(cheese.stages[1].need, { level: 15, links: 10, correct: 20 });

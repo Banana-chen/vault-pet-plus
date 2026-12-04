@@ -134,6 +134,16 @@ const BREEDS = [
       { key: 'hourglass3', need: { level: 35, focus: 30, chars: 160_000 } },
     ],
   },
+  // ── 2026-12-05 하나 더 ──
+  // 삿갓: 접힌 귀, 통통한 줄무늬 몸, 초록 목걸이, 흰 삿갓. 삿갓 아래서 가만히 앉아 있듯 집중 세션을 끝내면 자란다
+  {
+    key: 'kasa', rarity: 'common', fur: 'choco', ears: 'fold', meet: ['focus3', 'focus10', 'focus20', 'weekend'],
+    stages: [
+      { key: 'kasa', need: { level: 1 } },
+      { key: 'kasa2', need: { level: 12, focus: 5 } },
+      { key: 'kasa3', need: { level: 30, focus: 20 } },
+    ],
+  },
 ];
 
 // 단계 전용 모션 (kit/motions.js 의 이름). 2단계부터, 심심할 때 세트 전용 모션처럼 저절로 섞여 나온다 (plugin/host.js idlePool).
@@ -153,6 +163,7 @@ const STAGE_MOTIONS = {
   dragon2: ['fireup'], dragon3: ['rocket', 'fireup', 'aura'],
   lark2: ['stretch'], lark3: ['glowup', 'hooray', 'stretch'],
   hourglass2: ['tapfoot'], hourglass3: ['coffee', 'aura', 'tapfoot'],
+  kasa2: ['teatime', 'ramenslurp'], kasa3: ['pray', 'calligraphy', 'aura'],
 };
 
 const START_BREED = 'cheese';

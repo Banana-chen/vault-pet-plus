@@ -34,6 +34,7 @@ const TRIGGERS = [
   ['dawn', (m) => m.dawn],
   ['focus3', (m) => m.focusTotal >= 3],
   ['focus10', (m) => m.focusTotal >= 10],
+  ['focus20', (m) => m.focusTotal >= 20], // 2026-12-05 삿갓 고양이와 함께 (옛 저장에도 새 표가 생기게)
   ['weekend', (m) => m.weekend],
   ['notes3', (m) => m.notesToday >= 3],
   ['notes5', (m) => m.notesToday >= 5],
