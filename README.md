@@ -116,7 +116,7 @@ Clicks on the empty parts of the floor pass straight through to Obsidian, so you
 
 ## How it grows
 
-Your cat earns XP from what you write: new characters, links, new notes, coming back to write after a break, and tasks you check off. Daily goals, focus sessions, quests, badges and your check-in streak add bonuses, and with Plus so do connecting cards, tidying links and taming.
+Your cat earns XP from what you write: new characters, links, new notes, coming back to write after a break, and tasks you check off (task notes you complete with the [TaskNotes](https://github.com/callumalpass/tasknotes) plugin count too). Daily goals, focus sessions, quests, badges and your check-in streak add bonuses, and with Plus so do connecting cards, tidying links and taming.
 
 - Levels go up to Lv.80. After that, your writing earns stars for the star shop.
 - Only new writing counts, from the day you install. Notes you already had, pasted text and restored notes don't.
