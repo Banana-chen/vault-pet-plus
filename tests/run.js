@@ -1456,9 +1456,12 @@ test('whats new: 버전별 목록 맨 위가 지금 버전이고, 최근 세 버
   const manifest = JSON.parse(require('fs').readFileSync(path.join(src, '..', 'manifest.json'), 'utf8'));
   const news = I18N.NEWS;
   assert.ok(Array.isArray(news) && news.length >= 3, '세 버전 이상');
-  assert.strictEqual(news[0].v, manifest.version.replace(/-plus\.\d+$/, ''), // [Plus] 상류 버전과 비교
-     '릴리스할 때 i18n-news.js 맨 위에 그 버전을 넣는다');
-  const num = (v) => v.split('.').reduce((a, x) => a * 1000 + Number(x), 0);
+  // [Plus] 포크 릴리스는 '2.12.0-plus.1' 그대로, 상류 그대로 낸 판은 상류 버전으로 맨 위에 있다
+  assert.ok([manifest.version, manifest.version.replace(/-plus\.\d+$/, '')].includes(news[0].v), '릴리스할 때 i18n-news.js 맨 위에 그 버전을 넣는다');
+  const num = (v) => {
+    const [base, plus = '0'] = v.split('-plus.');
+    return base.split('.').reduce((a, x) => a * 1000 + Number(x), 0) * 100 + Number(plus);
+  };
   for (let i = 1; i < news.length; i++) assert.ok(num(news[i - 1].v) > num(news[i].v), '새 버전이 위');
   for (const g of news.slice(0, 3)) {
     assert.ok(g.rows.length > 0, g.v);

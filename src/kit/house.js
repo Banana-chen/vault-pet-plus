@@ -4478,12 +4478,13 @@ function whatsNewGroups() {
   return log.slice(0, WN_SHOW);
 }
 function showWhatsNew() {
-  const v = (D.version || '').replace(/-plus\.\d+$/, ''); // [Plus] 2.11.0-plus.0 → 2.11.0 (NEWS 는 상류 버전으로 적는다)
+  const v = D.version || ''; // [Plus] 포크 릴리스는 '2.12.0-plus.1' 그대로, 상류 릴리스를 그대로 낸 판은 '2.12.0' 으로 NEWS 에 있다
+  const now = (g) => g.v === v || g.v === v.replace(/-plus\.\d+$/, '');
   const row = ([id, ic, go]) => `<li class="wn-row">${icon(ic, 18)}<div><b>${t('wn.' + id + '.t')}</b><div class="muted">${t('wn.' + id + '.d')}</div></div>
       ${go ? `<button class="btn ghost small" data-wn-go="${go}">${t('wn.go')}</button>` : '<span></span>'}</li>`;
   const groups = window.KC_OBSIDIAN ? whatsNewGroups() : [];
   const rows = groups.length
-    ? groups.map((g, i) => `<li class="wn-ver">${esc(g.v)}${i === 0 && g.v === v ? ` <small>${t('wn.now')}</small>` : ''}</li>${g.rows.map(row).join('')}`).join('')
+    ? groups.map((g, i) => `<li class="wn-ver">${esc(g.v)}${i === 0 && now(g) ? ` <small>${t('wn.now')}</small>` : ''}</li>${g.rows.map(row).join('')}`).join('')
     : (window.KC_OBSIDIAN ? WHATS_NEW_OBS : WHATS_NEW).map(row).join('');
   const el = openModal(
     `<div class="modal-top"><h2>${groups.length ? t('wn.titleRecent') : t('wn.title', { v: esc(v) })}</h2><button class="btn ghost small" data-close>${t('modal.close')}</button></div>

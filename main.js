@@ -1,5 +1,5 @@
 /*
- * Vault Pet 2.12.0-plus.0 — Obsidian plugin (built 2026-12-05)
+ * Vault Pet 2.12.0-plus.1 — Obsidian plugin (built 2026-12-05)
  * 옵시디언에 글을 쓸수록 자라는 도트 고양이. 소스: src/ (node scripts/build.js 로 이 파일을 만든다)
  * 비공식 팬메이드. Anthropic 과 관련이 없습니다.
  */
@@ -25566,6 +25566,8 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
   const I = typeof module === 'object' && module.exports && module.exports.UI ? module.exports : root.I18N;
   if (!I) return;
   I.NEWS = [
+    // [Plus] 포크 릴리스는 '<상류>-plus.N' 으로 넣는다. 글은 i18n-plus.js 에
+    { v: '2.12.0-plus.1', rows: [['kasa1205', 'sparkle', 'shop'], ['dango1205', 'heart', 'cats'], ['vary1205', 'paw', 'wardrobe']] },
     { v: '2.12.0', rows: [['tasknotes212', 'check', null]] },
     { v: '2.11.0', rows: [['tail211', 'paw', 'tail']] },
     {
@@ -25822,6 +25824,9 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'item.kasa': '삿갓', 'item.clovercollar': '클로버 목걸이', 'item.strawcape': '도롱이', 'item.pilgrimpack': '봇짐 지팡이', 'item.prayerbeads': '염주', 'item.enso': '원상',
       'item.pilgrimset': '길 떠난 삿갓 세트', 'item.zenset': '선승 세트', 'item.wagasa': '종이 우산', 'item.lantern': '등롱', 'item.teabowl': '찻사발', 'item.inkbrush': '붓',
       'ward.breedSub': '이 품종이 타고나는 털색이에요. 별 털색은 어느 품종이든 입을 수 있어요',
+      'wn.kasa1205.t': '삿갓과 열한 가지 소품', 'wn.kasa1205.d': '삿갓 · 클로버 목걸이 · 도롱이 · 봇짐 지팡이 · 염주 · 원상 · 종이 우산 · 등롱 · 찻사발 · 붓과 세트 둘. 상점 코스튬 칸에 있어요',
+      'wn.dango1205.t': '경단 고양이', 'wn.dango1205.d': '접힌 귀에 동글동글한 줄무늬 고양이. 집중 세션을 끝내면 찹쌀떡, 가가미모치로 자라요',
+      'wn.vary1205.t': '품종마다 타고나는 털색', 'wn.vary1205.d': '옷장의 털색 · 귀 · 꼬리는 그 품종의 자연 변종 중에서 골라요. 길고양이도 저마다 다른 모습으로 와요. 꼬리는 이제 고양이마다 기억해요',
       'need.links': '링크', 'need.correct': '이은 카드', 'need.chars': '글자', 'need.nights': '밤에 쓴 날', 'need.days': '쓴 날', 'need.dawns': '아침에 쓴 날', 'need.focus': '집중 세션',
       'home.toNextAny': '<b>{stage}</b>까지: {list}',
       'cats.title': '고양이 도감',
@@ -25928,6 +25933,9 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'item.kasa': 'Bamboo hat', 'item.clovercollar': 'Clover collar', 'item.strawcape': 'Straw raincoat', 'item.pilgrimpack': 'Pilgrim’s pack', 'item.prayerbeads': 'Prayer beads', 'item.enso': 'Ensō',
       'item.pilgrimset': 'Wandering pilgrim', 'item.zenset': 'Zen master', 'item.wagasa': 'Paper parasol', 'item.lantern': 'Paper lantern', 'item.teabowl': 'Tea bowl', 'item.inkbrush': 'Ink brush',
       'ward.breedSub': 'The coats this breed is born with. Star furs fit any breed',
+      'wn.kasa1205.t': 'A bamboo hat and eleven more', 'wn.kasa1205.d': 'Bamboo hat, clover collar, straw raincoat, pilgrim’s pack, prayer beads, ensō, paper parasol, paper lantern, tea bowl, ink brush and two sets, in the shop’s costume corner',
+      'wn.dango1205.t': 'Dango cat', 'wn.dango1205.d': 'A round striped cat with folded ears. Finish focus sessions and it grows into a daifuku, then a kagami mochi',
+      'wn.vary1205.t': 'Coats a breed is born with', 'wn.vary1205.d': 'The wardrobe’s fur, ears and tail now come from that breed’s natural variants, and each stranger cat arrives in its own. Tails are remembered per cat',
       'need.links': 'links', 'need.correct': 'connections', 'need.chars': 'chars', 'need.nights': 'late nights', 'need.days': 'writing days', 'need.dawns': 'early mornings', 'need.focus': 'focus sessions',
       'home.toNextAny': 'To <b>{stage}</b>: {list}',
       'cats.title': 'Cat catalog',
@@ -26034,6 +26042,9 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'item.kasa': '斗笠', 'item.clovercollar': '苜蓿項圈', 'item.strawcape': '蓑衣', 'item.pilgrimpack': '行腳行囊', 'item.prayerbeads': '念珠', 'item.enso': '圓相',
       'item.pilgrimset': '行腳套裝', 'item.zenset': '禪師套裝', 'item.wagasa': '和傘', 'item.lantern': '紙燈籠', 'item.teabowl': '茶碗', 'item.inkbrush': '毛筆',
       'ward.breedSub': '這個品種天生的毛色。星星毛色每個品種都能穿',
+      'wn.kasa1205.t': '斗笠和另外十一件', 'wn.kasa1205.d': '斗笠、苜蓿項圈、蓑衣、行腳行囊、念珠、圓相、和傘、紙燈籠、茶碗、毛筆和兩套套裝，在商店的裝扮區',
+      'wn.dango1205.t': '糰子貓', 'wn.dango1205.d': '折耳的圓滾滾虎斑貓。完成專注時段就會長成大福貓、鏡餅貓',
+      'wn.vary1205.t': '品種天生的毛色', 'wn.vary1205.d': '衣櫃裡的毛色、耳朵、尾巴改從那個品種的自然變種中挑，野貓也會以各自不同的樣子出現。尾巴現在每隻貓分開記',
       'need.links': '連結', 'need.correct': '串連', 'need.chars': '字數', 'need.nights': '深夜寫作天數', 'need.days': '寫作天數', 'need.dawns': '早晨寫作天數', 'need.focus': '專注時段',
       'home.toNextAny': '距 <b>{stage}</b>：{list}',
       'cats.title': '貓咪圖鑑',
@@ -26140,6 +26151,9 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'item.kasa': 'Шляпа каса', 'item.clovercollar': 'Ошейник с клевером', 'item.strawcape': 'Соломенный плащ', 'item.pilgrimpack': 'Посох с узелком', 'item.prayerbeads': 'Чётки', 'item.enso': 'Энсо',
       'item.pilgrimset': 'Странник в каса', 'item.zenset': 'Дзен-мастер', 'item.wagasa': 'Бумажный зонт', 'item.lantern': 'Бумажный фонарик', 'item.teabowl': 'Чайная пиала', 'item.inkbrush': 'Кисть для туши',
       'ward.breedSub': 'Окрасы, с которыми рождается эта порода. Звёздные окрасы подходят любой породе',
+      'wn.kasa1205.t': 'Шляпа каса и ещё одиннадцать', 'wn.kasa1205.d': 'Шляпа каса, ошейник с клевером, соломенный плащ, посох с узелком, чётки, энсо, бумажный зонт, фонарик, пиала, кисть и два набора — в отделе костюмов магазина',
+      'wn.dango1205.t': 'Кот-данго', 'wn.dango1205.d': 'Круглый полосатый кот с висячими ушками. Заканчивай фокус-сессии, и он вырастет в дайфуку, а потом в кагами-моти',
+      'wn.vary1205.t': 'Окрасы породы', 'wn.vary1205.d': 'Окрас, уши и хвост в гардеробе теперь берутся из природных вариантов породы, и каждая бродячая кошка приходит в своём. Хвост запоминается у каждой кошки',
       'need.links': 'ссылки', 'need.correct': 'связи', 'need.chars': 'символы', 'need.nights': 'поздние вечера', 'need.days': 'дни письма', 'need.dawns': 'ранние утра', 'need.focus': 'сеансы концентрации',
       'home.toNextAny': 'До <b>{stage}</b>: {list}',
       'cats.title': 'Каталог кошек',
@@ -42907,6 +42921,8 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
   const I = typeof module === 'object' && module.exports && module.exports.UI ? module.exports : root.I18N;
   if (!I) return;
   I.NEWS = [
+    // [Plus] 포크 릴리스는 '<상류>-plus.N' 으로 넣는다. 글은 i18n-plus.js 에
+    { v: '2.12.0-plus.1', rows: [['kasa1205', 'sparkle', 'shop'], ['dango1205', 'heart', 'cats'], ['vary1205', 'paw', 'wardrobe']] },
     { v: '2.12.0', rows: [['tasknotes212', 'check', null]] },
     { v: '2.11.0', rows: [['tail211', 'paw', 'tail']] },
     {
@@ -43164,6 +43180,9 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'item.kasa': '삿갓', 'item.clovercollar': '클로버 목걸이', 'item.strawcape': '도롱이', 'item.pilgrimpack': '봇짐 지팡이', 'item.prayerbeads': '염주', 'item.enso': '원상',
       'item.pilgrimset': '길 떠난 삿갓 세트', 'item.zenset': '선승 세트', 'item.wagasa': '종이 우산', 'item.lantern': '등롱', 'item.teabowl': '찻사발', 'item.inkbrush': '붓',
       'ward.breedSub': '이 품종이 타고나는 털색이에요. 별 털색은 어느 품종이든 입을 수 있어요',
+      'wn.kasa1205.t': '삿갓과 열한 가지 소품', 'wn.kasa1205.d': '삿갓 · 클로버 목걸이 · 도롱이 · 봇짐 지팡이 · 염주 · 원상 · 종이 우산 · 등롱 · 찻사발 · 붓과 세트 둘. 상점 코스튬 칸에 있어요',
+      'wn.dango1205.t': '경단 고양이', 'wn.dango1205.d': '접힌 귀에 동글동글한 줄무늬 고양이. 집중 세션을 끝내면 찹쌀떡, 가가미모치로 자라요',
+      'wn.vary1205.t': '품종마다 타고나는 털색', 'wn.vary1205.d': '옷장의 털색 · 귀 · 꼬리는 그 품종의 자연 변종 중에서 골라요. 길고양이도 저마다 다른 모습으로 와요. 꼬리는 이제 고양이마다 기억해요',
       'need.links': '링크', 'need.correct': '이은 카드', 'need.chars': '글자', 'need.nights': '밤에 쓴 날', 'need.days': '쓴 날', 'need.dawns': '아침에 쓴 날', 'need.focus': '집중 세션',
       'home.toNextAny': '<b>{stage}</b>까지: {list}',
       'cats.title': '고양이 도감',
@@ -43270,6 +43289,9 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'item.kasa': 'Bamboo hat', 'item.clovercollar': 'Clover collar', 'item.strawcape': 'Straw raincoat', 'item.pilgrimpack': 'Pilgrim’s pack', 'item.prayerbeads': 'Prayer beads', 'item.enso': 'Ensō',
       'item.pilgrimset': 'Wandering pilgrim', 'item.zenset': 'Zen master', 'item.wagasa': 'Paper parasol', 'item.lantern': 'Paper lantern', 'item.teabowl': 'Tea bowl', 'item.inkbrush': 'Ink brush',
       'ward.breedSub': 'The coats this breed is born with. Star furs fit any breed',
+      'wn.kasa1205.t': 'A bamboo hat and eleven more', 'wn.kasa1205.d': 'Bamboo hat, clover collar, straw raincoat, pilgrim’s pack, prayer beads, ensō, paper parasol, paper lantern, tea bowl, ink brush and two sets, in the shop’s costume corner',
+      'wn.dango1205.t': 'Dango cat', 'wn.dango1205.d': 'A round striped cat with folded ears. Finish focus sessions and it grows into a daifuku, then a kagami mochi',
+      'wn.vary1205.t': 'Coats a breed is born with', 'wn.vary1205.d': 'The wardrobe’s fur, ears and tail now come from that breed’s natural variants, and each stranger cat arrives in its own. Tails are remembered per cat',
       'need.links': 'links', 'need.correct': 'connections', 'need.chars': 'chars', 'need.nights': 'late nights', 'need.days': 'writing days', 'need.dawns': 'early mornings', 'need.focus': 'focus sessions',
       'home.toNextAny': 'To <b>{stage}</b>: {list}',
       'cats.title': 'Cat catalog',
@@ -43376,6 +43398,9 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'item.kasa': '斗笠', 'item.clovercollar': '苜蓿項圈', 'item.strawcape': '蓑衣', 'item.pilgrimpack': '行腳行囊', 'item.prayerbeads': '念珠', 'item.enso': '圓相',
       'item.pilgrimset': '行腳套裝', 'item.zenset': '禪師套裝', 'item.wagasa': '和傘', 'item.lantern': '紙燈籠', 'item.teabowl': '茶碗', 'item.inkbrush': '毛筆',
       'ward.breedSub': '這個品種天生的毛色。星星毛色每個品種都能穿',
+      'wn.kasa1205.t': '斗笠和另外十一件', 'wn.kasa1205.d': '斗笠、苜蓿項圈、蓑衣、行腳行囊、念珠、圓相、和傘、紙燈籠、茶碗、毛筆和兩套套裝，在商店的裝扮區',
+      'wn.dango1205.t': '糰子貓', 'wn.dango1205.d': '折耳的圓滾滾虎斑貓。完成專注時段就會長成大福貓、鏡餅貓',
+      'wn.vary1205.t': '品種天生的毛色', 'wn.vary1205.d': '衣櫃裡的毛色、耳朵、尾巴改從那個品種的自然變種中挑，野貓也會以各自不同的樣子出現。尾巴現在每隻貓分開記',
       'need.links': '連結', 'need.correct': '串連', 'need.chars': '字數', 'need.nights': '深夜寫作天數', 'need.days': '寫作天數', 'need.dawns': '早晨寫作天數', 'need.focus': '專注時段',
       'home.toNextAny': '距 <b>{stage}</b>：{list}',
       'cats.title': '貓咪圖鑑',
@@ -43482,6 +43507,9 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'item.kasa': 'Шляпа каса', 'item.clovercollar': 'Ошейник с клевером', 'item.strawcape': 'Соломенный плащ', 'item.pilgrimpack': 'Посох с узелком', 'item.prayerbeads': 'Чётки', 'item.enso': 'Энсо',
       'item.pilgrimset': 'Странник в каса', 'item.zenset': 'Дзен-мастер', 'item.wagasa': 'Бумажный зонт', 'item.lantern': 'Бумажный фонарик', 'item.teabowl': 'Чайная пиала', 'item.inkbrush': 'Кисть для туши',
       'ward.breedSub': 'Окрасы, с которыми рождается эта порода. Звёздные окрасы подходят любой породе',
+      'wn.kasa1205.t': 'Шляпа каса и ещё одиннадцать', 'wn.kasa1205.d': 'Шляпа каса, ошейник с клевером, соломенный плащ, посох с узелком, чётки, энсо, бумажный зонт, фонарик, пиала, кисть и два набора — в отделе костюмов магазина',
+      'wn.dango1205.t': 'Кот-данго', 'wn.dango1205.d': 'Круглый полосатый кот с висячими ушками. Заканчивай фокус-сессии, и он вырастет в дайфуку, а потом в кагами-моти',
+      'wn.vary1205.t': 'Окрасы породы', 'wn.vary1205.d': 'Окрас, уши и хвост в гардеробе теперь берутся из природных вариантов породы, и каждая бродячая кошка приходит в своём. Хвост запоминается у каждой кошки',
       'need.links': 'ссылки', 'need.correct': 'связи', 'need.chars': 'символы', 'need.nights': 'поздние вечера', 'need.days': 'дни письма', 'need.dawns': 'ранние утра', 'need.focus': 'сеансы концентрации',
       'home.toNextAny': 'До <b>{stage}</b>: {list}',
       'cats.title': 'Каталог кошек',
@@ -81155,12 +81183,13 @@ function whatsNewGroups() {
   return log.slice(0, WN_SHOW);
 }
 function showWhatsNew() {
-  const v = (D.version || '').replace(/-plus\.\d+$/, ''); // [Plus] 2.11.0-plus.0 → 2.11.0 (NEWS 는 상류 버전으로 적는다)
+  const v = D.version || ''; // [Plus] 포크 릴리스는 '2.12.0-plus.1' 그대로, 상류 릴리스를 그대로 낸 판은 '2.12.0' 으로 NEWS 에 있다
+  const now = (g) => g.v === v || g.v === v.replace(/-plus\.\d+$/, '');
   const row = ([id, ic, go]) => `<li class="wn-row">${icon(ic, 18)}<div><b>${t('wn.' + id + '.t')}</b><div class="muted">${t('wn.' + id + '.d')}</div></div>
       ${go ? `<button class="btn ghost small" data-wn-go="${go}">${t('wn.go')}</button>` : '<span></span>'}</li>`;
   const groups = window.KC_OBSIDIAN ? whatsNewGroups() : [];
   const rows = groups.length
-    ? groups.map((g, i) => `<li class="wn-ver">${esc(g.v)}${i === 0 && g.v === v ? ` <small>${t('wn.now')}</small>` : ''}</li>${g.rows.map(row).join('')}`).join('')
+    ? groups.map((g, i) => `<li class="wn-ver">${esc(g.v)}${i === 0 && now(g) ? ` <small>${t('wn.now')}</small>` : ''}</li>${g.rows.map(row).join('')}`).join('')
     : (window.KC_OBSIDIAN ? WHATS_NEW_OBS : WHATS_NEW).map(row).join('');
   const el = openModal(
     `<div class="modal-top"><h2>${groups.length ? t('wn.titleRecent') : t('wn.title', { v: esc(v) })}</h2><button class="btn ghost small" data-close>${t('modal.close')}</button></div>

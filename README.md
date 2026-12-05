@@ -33,10 +33,12 @@ Open **Connect cards** from the command palette, the status bar menu or your cat
 - **Taming:** offer it food from the shop, then answer a few questions. Most show a reason you wrote while connecting cards and ask which card you linked for it. The more you get right, the likelier it stays.
 - Tamed cats go into the **Cat catalog**. **Bring along** any of them at any time; each grows on its own.
 - **Evolution** needs a level plus the habits that breed likes. The Home shows what the next form needs, and each form is a whole new look.
+- **Every cat is its own breed.** The breed decides the body, markings and evolution; its coat, ears and tail come in a few natural variants. The wardrobe offers only that breed's variants, unlocked by that cat's own level (the starter cat keeps the full list, and star furs fit any breed). A stranger cat arrives in a random variant, and that's the look it keeps.
 
 ### Also in Plus
 
 - **Traditional Chinese.** The whole Chinese interface is in Traditional Chinese.
+- **Plus costumes.** A bamboo hat, clover collar, straw raincoat, pilgrim's pack, prayer beads, an ensō, a paper parasol, a paper lantern, a tea bowl and an ink brush, plus the pilgrim and zen sets, in the shop next to the originals.
 
 ### Coming from Vault Pet
 
@@ -53,7 +55,7 @@ On first run, Plus copies your Vault Pet save and turns the original plugin off,
 - **It keeps you company.** While you type, your cat types too. Start a new note and leave it blank, and it raises a little `!` and waits for your first line. Write for a while and stop, and it hops with joy.
 - **It looks after you.** Lunch and dinner reminders, a stretch break after two hours of writing, and a gentle "go to bed" when it gets too late.
 - **It knows when to talk.** Small talk waits for your breaks instead of interrupting a sentence, and it remembers what happened: the late night you wrote until 1 AM, the snack it always gets.
-- **There's a lot to collect.** 345 costumes (56 of them endgame star costumes), 36 toys and mini-games, 17 premium dishes, 20 fur colors, 13 ear shapes, 2 tail shapes and 174 badges. All 60 motions are free from the start: pick them per situation or switch them off.
+- **There's a lot to collect.** 358 costumes (56 of them endgame star costumes, 12 of them Plus's own), 36 toys and mini-games, 17 premium dishes, 20 fur colors, 13 ear shapes, 2 tail shapes and 174 badges. All 60 motions are free from the start: pick them per situation or switch them off.
 - **Neighbors and a treasure workshop.** Neighbor friends drop by now and then, your cat finds tiny treasures, and you craft costumes out of them. Not your thing? Turn either one off in Settings, and nothing you've collected is lost.
 - **It never runs out.** Levels stop at Lv.80, and from then on your writing earns stars for a shop of its own.
 - **It's fair.** Only real new writing counts. Deleting and retyping, undo, pasting or dragging text in, and restoring a deleted note earn nothing.
@@ -120,7 +122,7 @@ Your cat earns XP from what you write: new characters, links, new notes, coming 
 
 - Levels go up to Lv.80. After that, your writing earns stars for the star shop.
 - Only new writing counts, from the day you install. Notes you already had, pasted text and restored notes don't.
-- With Plus, each cat has its own level. A cat you tame starts at Lv.1 and grows while it's with you, and nothing you've unlocked locks again.
+- With Plus, each cat has its own level. A cat you tame starts at Lv.1 and grows while it's with you, and nothing you've unlocked locks again. Fur colors open by the level of the cat wearing them; the starter cat uses the highest level among your cats.
 
 ## Coins and the shop
 

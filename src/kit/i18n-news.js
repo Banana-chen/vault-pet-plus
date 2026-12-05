@@ -9,6 +9,8 @@
   const I = typeof module === 'object' && module.exports && module.exports.UI ? module.exports : root.I18N;
   if (!I) return;
   I.NEWS = [
+    // [Plus] 포크 릴리스는 '<상류>-plus.N' 으로 넣는다. 글은 i18n-plus.js 에
+    { v: '2.12.0-plus.1', rows: [['kasa1205', 'sparkle', 'shop'], ['dango1205', 'heart', 'cats'], ['vary1205', 'paw', 'wardrobe']] },
     { v: '2.12.0', rows: [['tasknotes212', 'check', null]] },
     { v: '2.11.0', rows: [['tail211', 'paw', 'tail']] },
     {
