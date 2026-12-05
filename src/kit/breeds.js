@@ -914,67 +914,43 @@
     },
   );
 
-  /* ── 삿갓: 접힌 귀 · 통통한 줄무늬 몸 · 초록 목걸이 · 흰 삿갓 → 길 떠난 삿갓(도롱이 · 봇짐 지팡이) → 선승 삿갓(붉은 턱끈 · 염주 · 먹 원상 · 꽃잎) ── */
-  const HAT = { W: '#f6efdd', w: '#dccfae', E: '#a08c62' };
-  const KASA_HEAD = ['.OBBBSBSBSBBBO.', '.OBBBBBSBBBBBO.', '.OBBBBBBBBBBBO.', 'OBBBBBBBBBBBBBO', 'OBBBBBBBBBBBBBO'];
-  const KASA_SIDE = ['OBSBBBMMMBBBSBO', 'OBBSBBMMMBBSBBO'];
-  const KASA_FEET = ['.OBBOOBBBOOBBO.', '..OO..OOO..OO..'];
-  const KASA_E = { eye: { w: 2, h: 2, spread: 3, dy: 0 } };
-  // 흰 삿갓: 귀를 덮는 넓은 챙과 뾰족한 꼭지 (왼쪽이 밝다). 잘 때도 쓴 채로
-  function kasaHat(g, a) {
-    this.pattern(['.......W.......', '......WWw......', '.....WWWww.....', '....WWWWwww....', '...WWWWWwwww...', 'EWWWWWWWwwwwwwE'], a.hx - 7, a.top - 5, HAT);
+  /* ── 경단: 접힌 귀 · 동글동글 통통한 줄무늬 몸 · 발그레한 볼 · 흰 턱 → 찹쌀떡(찹쌀가루 점) → 가가미모치(두 켤 몸 · 머리 위 잎 · 따뜻한 빛) ──
+   * 2026-12-05: 처음엔 삿갓 고양이였다. 삿갓 · 초록 목걸이는 코스튬이 됐다 (kit/accessories-plus.js) */
+  const DANGO_HEAD = ['.OBBBSBSBSBBBO.', '.OBBBBBSBBBBBO.', '.OBBBBBBBBBBBO.', 'OBBBBBBBBBBBBBO', 'OBBBBBBBBBBBBBO'];
+  const DANGO_SIDE = ['OBSBBBMMMBBBSBO', 'OBBSBBMMMBBSBBO'];
+  const DANGO_WAIST = '.OBSBBMMMBBSBO.'; // 가가미모치: 두 켤 사이 살짝 들어간 허리
+  const DANGO_FEET = ['.OBBOOBBBOOBBO.', '..OO..OOO..OO..'];
+  const DANGO_E = { eye: { w: 2, h: 2, spread: 3, dy: 0 } };
+  // 발그레한 볼과 흰 턱 (경단 특유의 동그란 얼굴)
+  function dangoFace(g, a) {
+    const P = '#f4a2a4';
+    for (const x of [a.eyeL - 3, a.eyeR + a.ew + 1]) this.pattern(['PP', 'PP'], x, a.my, { P });
+    this.pattern(['LLL'], a.fx - 1, a.my + 2, { L: g.c.light });
   }
-  // 초록 목걸이
-  function kasaCollar(g, a) {
-    this.pattern(['GGGGgGGGG'], a.hx - 4, a.neck, { G: '#8dc63f', g: '#4f8f2a' });
+  const dango1 = form([...DANGO_HEAD, DANGO_SIDE[0], DANGO_SIDE[1], DANGO_SIDE[0], ...DANGO_FEET], { x: 13, y: 5, rows: ['.OO.', 'OBBO', 'OSSO', 'OBBO', 'OSSO', '.OO.'] }, { ...DANGO_E, mark: dangoFace });
+  // 머리 · 어깨에 묻은 찹쌀가루. 숨 쉴 때 살짝 들썩인다
+  function dangoPowder(g, a, t) {
+    const b = per(t, 2.6, 1.3) ? 0 : 1;
+    for (const [dx, dy] of [[-4, 1], [-1, 0], [2, 1], [5, 2], [-6, 3], [4, 4]]) this.px(a.hx + dx, a.top + dy + (dx % 2 ? b : 0), '#fffaf0');
   }
-  const kasa1 = form([...KASA_HEAD, KASA_SIDE[0], KASA_SIDE[1], KASA_SIDE[0], ...KASA_FEET], { x: 13, y: 5, rows: ['.OO.', 'OBBO', 'OSSO', 'OBBO', 'OSSO', '.OO.'] }, { ...KASA_E, mark: marks(kasaHat, kasaCollar) });
-  const STRAW = { S: '#d9b86a', s: '#b08f3e' };
-  // 어깨에 두른 도롱이: 목 아래 짚 한 줄과 양옆으로 늘어진 가닥
-  function kasaCape(g, a) {
-    this.pattern(['sSsSsSsSsSs', 'S.s.....S.s', 's.......s..'], a.hx - 5, a.neck + 1, STRAW, false);
-  }
-  // 왼쪽 어깨 뒤 지팡이와 끝에 매단 봇짐 (가끔 흔들린다)
-  function kasaStaff(g, a, t) {
-    const K = '#6b4a2a';
-    const x = a.left - 2;
-    for (let y = a.neck - 7; y < a.ground; y++) this.px(x, y, K, false);
-    // 봇짐은 삿갓 챙 바깥, 지팡이 왼쪽에 매달린다 (가끔 흔들린다)
-    const sw = per(t, 1.2, 0.6) ? 0 : 1;
-    this.pattern(['.RR.', 'RrRR', 'RRRR', '.RR.'], x - 4 + sw, a.neck - 5, { R: '#c9473a', r: '#f0d8b0' }, false);
-  }
-  const kasa2 = form(
-    [...KASA_HEAD, KASA_SIDE[0], KASA_SIDE[1], KASA_SIDE[0], KASA_SIDE[1], ...KASA_FEET],
+  const dango2 = form(
+    [...DANGO_HEAD, DANGO_SIDE[0], DANGO_SIDE[1], DANGO_SIDE[0], DANGO_SIDE[1], ...DANGO_FEET],
     { x: 13, y: 4, rows: ['.OO.', 'OBBO', 'OSSO', 'OBBO', 'OSSO', 'OBBO', '.OO.'] },
-    { ...KASA_E, back: awake(kasaStaff), mark: marks(kasaHat, awake(kasaCape), kasaCollar) },
+    { ...DANGO_E, mark: marks(dangoFace, dangoPowder) },
   );
-  // 챙 양끝에서 내려오는 붉은 턱끈과 술
-  function kasaCord(g, a) {
-    const R = '#c9473a';
-    for (const x of [a.hx - 7, a.hx + 7]) {
-      this.px(x, a.top + 1, R, false);
-      this.px(x, a.top + 2, R, false);
-      this.pattern(['R', 'R'], x, a.top + 3, { R: '#e8705f' }, false);
-    }
+  // 머리 위 귤잎 한 가지 (가가미모치의 꼭대기)
+  function dangoLeaf(g, a) {
+    this.pattern(['G.g', 'GgG', '.s.'], a.hx - 1, a.top - 3, { G: '#5fae3a', g: '#8dd05a', s: '#8a6a3a' });
   }
-  // 목에 건 염주 (목걸이 아래 한 줄)
-  function kasaBeads(g, a) {
-    this.pattern(['K.k.K.k.K.k.K'], a.hx - 6, a.neck + 2, { K: '#4a2a16', k: '#8a5a32' }, false);
-  }
-  const kasa3 = form(
-    [...KASA_HEAD, KASA_SIDE[0], KASA_SIDE[1], KASA_SIDE[0], KASA_SIDE[1], KASA_SIDE[0], ...KASA_FEET],
+  const dango3 = form(
+    [...DANGO_HEAD, DANGO_SIDE[0], DANGO_SIDE[1], DANGO_WAIST, DANGO_SIDE[0], DANGO_SIDE[1], ...DANGO_FEET],
     { x: 13, y: 3, rows: ['.OO.', 'OBBO', 'OSSO', 'OBBO', 'OSSO', 'OBBO', 'OSSO', '.OO.'] },
     {
-      ...KASA_E,
+      ...DANGO_E,
       sparkle: '#fff7e6',
-      // 머리 뒤 먹으로 그린 원상(圓相): 오른쪽 위가 트여 있다
-      back: awake(function (g, a) {
-        for (let k = 2; k < 20; k++) {
-          const ang = (k * Math.PI * 2) / 20 - Math.PI / 2;
-          this.px(a.hx + Math.cos(ang) * 11, a.top + 3 + Math.sin(ang) * 10, k % 3 ? '#2a2a2a' : '#4a4a4a', false);
-        }
-      }),
-      mark: marks(kasaHat, awake(kasaCord), kasaCollar, awake(kasaBeads), orbit('#ffb7c5', 3, 13, 0.7)),
+      // 몸 둘레를 천천히 도는 따뜻한 빛
+      back: awake(orbit('#ffe3a3', 6, 12, 0.35)),
+      mark: marks(dangoFace, dangoPowder, awake(dangoLeaf)),
     },
   );
 
@@ -993,7 +969,7 @@
     dragon: dragon1, dragon2, dragon3,
     lark: lark1, lark2, lark3,
     hourglass: hourglass1, hourglass2, hourglass3,
-    kasa: kasa1, kasa2, kasa3,
+    dango: dango1, dango2, dango3,
   });
   S.STAGES = Object.keys(S.STAGE);
 })(window);

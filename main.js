@@ -1,5 +1,5 @@
 /*
- * Vault Pet 2.12.0-plus.0 — Obsidian plugin (built 2026-12-04)
+ * Vault Pet 2.12.0-plus.0 — Obsidian plugin (built 2026-12-05)
  * 옵시디언에 글을 쓸수록 자라는 도트 고양이. 소스: src/ (node scripts/build.js 로 이 파일을 만든다)
  * 비공식 팬메이드. Anthropic 과 관련이 없습니다.
  */
@@ -774,6 +774,9 @@ __defs["core/breeds"] = function (module, exports, require) {
 //  chars 글자 수 · correct 복습에서 맞힌 문제 · links 볼트 링크 수 · nights 밤(22~2시)에 쓴 날 · days 글을 쓴 날
 //  dawns 아침(5~9시)에 쓴 날 · focus 끝낸 집중 세션
 // 고양이마다 따로 센다 (links 만 볼트 전체). 사용자에게 몇 품종인지는 보여 주지 않는다
+// vary (2026-12-05) = 그 품종의 자연 변종: 옷장에서 고를 수 있는 털색 · 귀 (· 꼬리). 첫 것이 기본. 없으면 fur · ears 하나뿐, 꼬리는 둘 다
+
+const { TAIL_SHAPES } = require('./growth');
 
 const BREEDS = [
   // 처음 고양이. 진화 조건은 Plus 처음 판 그대로
@@ -788,6 +791,7 @@ const BREEDS = [
   // 경단: 동글동글 짧은 다리, 솜뭉치 꼬리. 글을 많이 쓰면 자란다
   {
     key: 'puff', rarity: 'common', fur: 'white', ears: 'round',
+    vary: { fur: ['white', 'cream', 'silver'], ears: ['round', 'small'] },
     stages: [
       { key: 'puff', need: { level: 1 } },
       { key: 'puff2', need: { level: 12, chars: 30_000 } },
@@ -797,6 +801,7 @@ const BREEDS = [
   // 책벌레: 둥근 안경 무늬, 접힌 귀. 복습을 맞히면 자란다
   {
     key: 'scholar', rarity: 'common', fur: 'gray', ears: 'fold',
+    vary: { fur: ['gray', 'silver', 'blue'], ears: ['fold', 'small'] },
     stages: [
       { key: 'scholar', need: { level: 1 } },
       { key: 'scholar2', need: { level: 12, correct: 30 } },
@@ -806,6 +811,7 @@ const BREEDS = [
   // 거미줄: 등에 실 무늬, 긴 꼬리. 링크를 이으면 자란다
   {
     key: 'weaver', rarity: 'common', fur: 'black', ears: 'pointy',
+    vary: { fur: ['black', 'blue', 'gray'], ears: ['pointy', 'lynx'] },
     stages: [
       { key: 'weaver', need: { level: 1 } },
       { key: 'weaver2', need: { level: 12, links: 15 } },
@@ -815,6 +821,7 @@ const BREEDS = [
   // 올빼미: 큰 눈, 귀 끝 털, 이마 초승달. 밤에 쓰면 자란다
   {
     key: 'owl', rarity: 'common', fur: 'choco', ears: 'lynx',
+    vary: { fur: ['choco', 'ginger', 'gray'], ears: ['lynx', 'pointy'] },
     stages: [
       { key: 'owl', need: { level: 1 } },
       { key: 'owl2', need: { level: 12, nights: 5 } },
@@ -824,6 +831,7 @@ const BREEDS = [
   // 달리기: 긴 다리, 뭉툭한 짧은 꼬리, 번개 줄무늬. 매일 쓰면 자란다
   {
     key: 'dash', rarity: 'common', fur: 'ginger', ears: 'outtilt',
+    vary: { fur: ['ginger', 'cheese', 'socks'], ears: ['outtilt', 'perk'] },
     stages: [
       { key: 'dash', need: { level: 1 } },
       { key: 'dash2', need: { level: 12, days: 7 } },
@@ -833,6 +841,7 @@ const BREEDS = [
   // 별밤 (귀함): 몸에 별가루, 반짝이는 꼬리 끝. 쓰고 맞히면 자란다
   {
     key: 'star', rarity: 'rare', fur: 'blue', ears: 'small',
+    vary: { fur: ['blue', 'galaxy', 'lilac'], ears: ['small', 'round'] },
     stages: [
       { key: 'star', need: { level: 1 } },
       { key: 'star2', need: { level: 15, chars: 50_000, correct: 50 } },
@@ -842,6 +851,7 @@ const BREEDS = [
   // 두 꼬리 (귀함): 꼬리가 둘, 여우 귀, 도깨비불. 링크와 밤
   {
     key: 'twin', rarity: 'rare', fur: 'calico', ears: 'fox',
+    vary: { fur: ['calico', 'ginger', 'white'], ears: ['fox', 'pointy'] },
     stages: [
       { key: 'twin', need: { level: 1 } },
       { key: 'twin2', need: { level: 15, links: 20, nights: 10 } },
@@ -852,6 +862,7 @@ const BREEDS = [
   // 새싹: 머리에 떡잎, 잎 꼬리. 꾸준히 매일 쓰면 자란다
   {
     key: 'sprout', rarity: 'common', fur: 'mint', ears: 'round', meet: ['streak3', 'streak7', 'streak14', 'weekend'],
+    vary: { fur: ['mint', 'cream', 'white'], ears: ['round', 'small'] },
     stages: [
       { key: 'sprout', need: { level: 1 } },
       { key: 'sprout2', need: { level: 12, days: 10 } },
@@ -861,6 +872,7 @@ const BREEDS = [
   // 물방울: 이마 물방울, 물고기 꼬리. 긴 글을 많이 쓰면 자란다
   {
     key: 'tide', rarity: 'common', fur: 'silver', ears: 'small', meet: ['chars40k', 'chars60k', 'chars100k', 'bigNote'],
+    vary: { fur: ['silver', 'blue', 'white'], ears: ['small', 'round'] },
     stages: [
       { key: 'tide', need: { level: 1 } },
       { key: 'tide2', need: { level: 12, chars: 40_000 } },
@@ -870,6 +882,7 @@ const BREEDS = [
   // 톱니: 안테나와 볼트. 링크를 정리하고 복습을 맞히면 자란다
   {
     key: 'gear', rarity: 'common', fur: 'cream', ears: 'tnr', meet: ['tidy3', 'tidy8', 'tidy15', 'allClear'],
+    vary: { fur: ['cream', 'silver', 'gray'], ears: ['tnr', 'darktip'] },
     stages: [
       { key: 'gear', need: { level: 1 } },
       { key: 'gear2', need: { level: 12, links: 12, correct: 25 } },
@@ -879,6 +892,7 @@ const BREEDS = [
   // 아기용 (귀함): 작은 뿔, 화살촉 꼬리. 오래 꾸준히 많이 써야 자란다
   {
     key: 'dragon', rarity: 'rare', fur: 'lilac', ears: 'intilt', meet: ['streak21', 'chars250k', 'correct120', 'links60', 'notes5'],
+    vary: { fur: ['lilac', 'blue', 'peach'], ears: ['intilt', 'pointy'] },
     stages: [
       { key: 'dragon', need: { level: 1 } },
       { key: 'dragon2', need: { level: 15, chars: 60_000, days: 14 } },
@@ -889,6 +903,7 @@ const BREEDS = [
   // 종달새: 이마의 작은 해, 깃털 꼬리. 아침에 쓰면 자란다 (올빼미의 반대)
   {
     key: 'lark', rarity: 'common', fur: 'peach', ears: 'whitetip', meet: ['dawn', 'streak3', 'notes3'],
+    vary: { fur: ['peach', 'cheese', 'cream'], ears: ['whitetip', 'perk'] },
     stages: [
       { key: 'lark', need: { level: 1 } },
       { key: 'lark2', need: { level: 12, dawns: 5 } },
@@ -898,6 +913,7 @@ const BREEDS = [
   // 모래시계 (귀함): 이마의 모래시계, 잘록한 허리, 추 꼬리. 집중 세션을 끝내고 글을 쓰면 자란다
   {
     key: 'hourglass', rarity: 'rare', fur: 'gold', ears: 'small', meet: ['focus3', 'focus10', 'allClear'],
+    vary: { fur: ['gold', 'ginger', 'cheese'], ears: ['small', 'fold'] },
     stages: [
       { key: 'hourglass', need: { level: 1 } },
       { key: 'hourglass2', need: { level: 15, focus: 8, chars: 40_000 } },
@@ -905,13 +921,14 @@ const BREEDS = [
     ],
   },
   // ── 2026-12-05 하나 더 ──
-  // 삿갓: 접힌 귀, 통통한 줄무늬 몸, 초록 목걸이, 흰 삿갓. 삿갓 아래서 가만히 앉아 있듯 집중 세션을 끝내면 자란다
+  // 경단: 접힌 귀, 동글동글 통통한 줄무늬 몸, 볼록한 볼. 가만히 앉아 있듯 집중 세션을 끝내면 자란다 (삿갓은 코스튬이 됐다: core/shop.js 'kasa')
   {
-    key: 'kasa', rarity: 'common', fur: 'choco', ears: 'fold', meet: ['focus3', 'focus10', 'focus20', 'weekend'],
+    key: 'dango', rarity: 'common', fur: 'choco', ears: 'fold', meet: ['focus3', 'focus10', 'focus20', 'weekend'],
+    vary: { fur: ['choco', 'gray', 'cream'], ears: ['fold', 'mismatch'] },
     stages: [
-      { key: 'kasa', need: { level: 1 } },
-      { key: 'kasa2', need: { level: 12, focus: 5 } },
-      { key: 'kasa3', need: { level: 30, focus: 20 } },
+      { key: 'dango', need: { level: 1 } },
+      { key: 'dango2', need: { level: 12, focus: 5 } },
+      { key: 'dango3', need: { level: 30, focus: 20 } },
     ],
   },
 ];
@@ -933,7 +950,7 @@ const STAGE_MOTIONS = {
   dragon2: ['fireup'], dragon3: ['rocket', 'fireup', 'aura'],
   lark2: ['stretch'], lark3: ['glowup', 'hooray', 'stretch'],
   hourglass2: ['tapfoot'], hourglass3: ['coffee', 'aura', 'tapfoot'],
-  kasa2: ['teatime', 'ramenslurp'], kasa3: ['pray', 'calligraphy', 'aura'],
+  dango2: ['teatime', 'ramenslurp'], dango3: ['pray', 'teatime', 'aura'],
 };
 
 const START_BREED = 'cheese';
@@ -941,7 +958,18 @@ const breedOf = (key) => BREEDS.find((b) => b.key === key) || null;
 // 단계 열쇠 → 품종 (그림 · 이름 찾기)
 const breedOfStage = (stageKey) => BREEDS.find((b) => b.stages.some((s) => s.key === stageKey)) || null;
 
-module.exports = { BREEDS, START_BREED, STAGE_MOTIONS, breedOf, breedOfStage };
+// 품종의 자연 변종 (2026-12-05): 옷장은 이 안에서만 고르고, 길고양이도 이 안에서 무작위로 생긴다.
+// 처음 고양이(집고양이)는 null = 상류 그대로 다 열려 있다. 별 털색(aurora 등)은 품종과 상관없이 입는다 (plugin/host.js)
+const variantsOf = (b) => (!b || b.rarity === 'start' ? null : { fur: (b.vary && b.vary.fur) || [b.fur], ears: (b.vary && b.vary.ears) || [b.ears], tail: (b.vary && b.vary.tail) || TAIL_SHAPES });
+// 길고양이 한 마리의 생김새를 변종 안에서 뽑는다
+function rollLook(b, rand = Math.random) {
+  const v = variantsOf(b);
+  if (!v) return { fur: b.fur, ears: b.ears, tail: 'long' };
+  const pick = (l) => l[Math.floor(rand() * l.length)];
+  return { fur: pick(v.fur), ears: pick(v.ears), tail: pick(v.tail) };
+}
+
+module.exports = { BREEDS, START_BREED, STAGE_MOTIONS, breedOf, breedOfStage, variantsOf, rollLook };
 
 };
 
@@ -956,7 +984,7 @@ __defs["core/collection"] = function (module, exports, require) {
  *
  * 만남 조건 · 확률은 사용자에게 보여 주지 않는다 (새로움). 여기 숫자를 바꿔도 이미 생긴 표는 그대로다.
  */
-const { BREEDS, START_BREED, breedOf } = require('./breeds');
+const { BREEDS, START_BREED, breedOf, rollLook } = require('./breeds');
 
 // 이 조건을 처음 넘으면 만남 표가 하나 생긴다 (한 번씩만)
 const TRIGGERS = [
@@ -982,7 +1010,7 @@ const TRIGGERS = [
   ['dawn', (m) => m.dawn],
   ['focus3', (m) => m.focusTotal >= 3],
   ['focus10', (m) => m.focusTotal >= 10],
-  ['focus20', (m) => m.focusTotal >= 20], // 2026-12-05 삿갓 고양이와 함께 (옛 저장에도 새 표가 생기게)
+  ['focus20', (m) => m.focusTotal >= 20], // 2026-12-05 경단 고양이와 함께 (옛 저장에도 새 표가 생기게)
   ['weekend', (m) => m.weekend],
   ['notes3', (m) => m.notesToday >= 3],
   ['notes5', (m) => m.notesToday >= 5],
@@ -1127,10 +1155,11 @@ function pickBreed(s, rand = Math.random, today = null) {
   return pool[pool.length - 1].key;
 }
 
-function startStray(s, breed, today, now) {
+// look = 이 길고양이의 털색 · 귀 · 꼬리 (품종의 자연 변종 안에서 무작위, breeds.js rollLook). 데려오면 그대로 그 고양이 것이 된다
+function startStray(s, breed, today, now, rand = Math.random) {
   const i = s.tickets.findIndex((t) => t.due <= today);
   const tickets = i < 0 ? s.tickets : s.tickets.filter((_, j) => j !== i);
-  return { ...s, tickets, seen: { ...s.seen, [breed]: s.seen[breed] || now }, stray: { breed, at: now, until: now + STRAY_MS } };
+  return { ...s, tickets, seen: { ...s.seen, [breed]: s.seen[breed] || now }, stray: { breed, at: now, until: now + STRAY_MS, look: rollLook(breedOf(breed), rand) } };
 }
 
 const strayHere = (s, now) => !!s.stray && now < s.stray.until;
@@ -3472,6 +3501,19 @@ const ACCESSORIES = [
   { key: 'xdimensionrift', price: 0, stars: 4, slot: 'effect' },
   { key: 'xcrystalsanctum', price: 0, stars: 4, slot: 'effect' },
   { key: 'xspiritkoi', price: 0, stars: 4, slot: 'effect' },
+  // --- [Plus] 2026-12-05: 삿갓 고양이에서 떼어 낸 것들과 같은 결의 소품. 그림은 kit/accessories-plus.js ---
+  { key: 'kasa', price: 400, level: 15, slot: 'head' },
+  { key: 'clovercollar', price: 300, level: 10, slot: 'neck' },
+  { key: 'teabowl', price: 350, level: 15, slot: 'hand' },
+  { key: 'strawcape', price: 450, level: 20, slot: 'neck' },
+  { key: 'lantern', price: 450, level: 20, slot: 'hand' },
+  { key: 'inkbrush', price: 400, level: 20, slot: 'hand' },
+  { key: 'pilgrimpack', price: 600, level: 25, slot: 'back' },
+  { key: 'prayerbeads', price: 500, level: 25, slot: 'neck' },
+  { key: 'pilgrimset', price: 1300, level: 30, slot: 'set', covers: ['head', 'neck', 'back'] },
+  { key: 'wagasa', price: 800, level: 33, slot: 'back' },
+  { key: 'enso', price: 900, level: 36, slot: 'effect' },
+  { key: 'zenset', price: 2000, level: 42, slot: 'set', covers: ['head', 'neck', 'effect'] },
 ];
 
 // 코스튬 칸. 이 순서대로 겹쳐 그린다 (뒤에 있는 것부터: 효과 → 등 → 목 → 얼굴 → 세트 → 머리 → 손)
@@ -5832,11 +5874,12 @@ __defs["plugin/collect"] = function (module, exports, require) {
 /*
  * [Plus] 고양이 모으기를 옵시디언 · 고양이(host)와 잇는 자리. 규칙은 core/collection.js, 품종은 core/breeds.js.
  *  - 데려온 고양이만 경험치를 받는다 (growthOpts → host.recomputeGrowth)
- *  - 고양이마다 생김새(털색 · 귀 · 코스튬)와 이름을 따로 기억한다. 바꿀 때 설정에 갈아 끼운다
+ *  - 고양이마다 생김새(털색 · 귀 · 꼬리 · 코스튬)와 이름을 따로 기억한다. 바꿀 때 설정에 갈아 끼운다
+ *  - 털색 · 귀 · 꼬리는 그 품종의 자연 변종 안에서만 (core/breeds.js variantsOf). 길고양이는 그 안에서 무작위로 생긴다
  *  - 길고양이는 동네 친구 자리(pet:friend)를 빌려 바탕화면에 온다. 누르면 길들이기 창 (plugin/tame-modal.js)
  */
 const C = require('../core/collection');
-const { breedOf } = require('../core/breeds');
+const { breedOf, variantsOf } = require('../core/breeds');
 const { xpOf, levelOf } = require('../core/growth');
 const { dayNum } = require('../core/review');
 
@@ -5932,13 +5975,18 @@ class Collector {
 
   lookNow() {
     const s = this.plugin.settings;
-    return { fur: s.get('fur'), ears: s.get('ears'), outfit: s.get('outfit') || {}, name: s.get('petName') };
+    return { fur: s.get('fur'), ears: s.get('ears'), tail: s.get('tail') || 'long', outfit: s.get('outfit') || {}, name: s.get('petName') };
   }
 
   lookOf(key) {
     const c = this.herd().cats[key];
     const b = breedOf(c.breed);
-    return { fur: b.fur, ears: b.ears, outfit: {}, name: this.host.T.t('breed.' + c.breed), ...(c.look || {}) };
+    return { fur: b.fur, ears: b.ears, tail: 'long', outfit: {}, name: this.host.T.t('breed.' + c.breed), ...(c.look || {}) };
+  }
+
+  // 데려온 고양이 품종의 자연 변종 (옷장 · house:set 이 이 안에서만 고르게). 처음 고양이는 null = 다 열려 있다
+  variants() {
+    return variantsOf(breedOf(this.active()));
   }
 
   // key 는 하우스 iframe 에서 온다: 데려온 고양이 이름(자기 키)만 받는다
@@ -5953,7 +6001,7 @@ class Collector {
     this.set(s);
     const next = s.cats[key];
     const look = this.lookOf(key);
-    this.plugin.settings.set({ fur: look.fur, ears: look.ears, outfit: look.outfit, petName: String(look.name).slice(0, NAME_MAX) });
+    this.plugin.settings.set({ fur: look.fur, ears: look.ears, tail: look.tail, outfit: look.outfit, petName: String(look.name).slice(0, NAME_MAX) });
     // 바꾸기 직전에 쓴 글이 새 고양이의 '쓴 날'로 잡히지 않게
     this.lastChars = this.raw().chars;
     // 처음 데려온 고양이는 레벨 기억이 없다 → 레벨업 축하 없이 조용히 맞춘다
@@ -5970,9 +6018,18 @@ class Collector {
     let s = C.adopt(this.herd(), breed, { ...this.raw(), now });
     const b = breedOf(breed);
     const nm = String(name || this.host.T.t('breed.' + breed)).trim().slice(0, NAME_MAX);
-    this.set(C.setCat(s, breed, { look: { fur: b.fur, ears: b.ears, outfit: {}, name: nm } }));
+    // 길고양이로 왔을 때의 생김새 그대로 (옛 저장의 길고양이는 품종 기본)
+    this.set(C.setCat(s, breed, { look: { fur: b.fur, ears: b.ears, tail: 'long', ...this.strayLook(), outfit: {}, name: nm } }));
     // 바탕화면의 길고양이는 이제 우리 고양이가 됐으니 내보낸다
     this.dismissStray();
+  }
+
+  // 지금 와 있는 길고양이의 털색 · 귀 · 꼬리 (core/collection.js startStray 가 뽑는다). 없으면 품종 기본
+  strayLook() {
+    const s = this.herd();
+    if (!s.stray) return {};
+    const b = breedOf(s.stray.breed);
+    return { fur: b.fur, ears: b.ears, tail: 'long', ...(s.stray.look || {}) };
   }
 
   // 길고양이를 내보낸다 (떠남 · 달아남 · 데려옴).
@@ -5994,7 +6051,7 @@ class Collector {
       const stages = breedOf(c.breed).stages;
       const stage = key === s.active && this.host.growth ? this.host.growth.stageKey : stages[Math.min(C.catOf(s, key).peak, stages.length - 1)].key;
       const acc = Object.values(look.outfit || {}).filter(Boolean).join(',') || 'none';
-      return { key, breed: c.breed, name: look.name, fur: look.fur, ears: look.ears, acc, level, stage, active: key === s.active, at: c.at };
+      return { key, breed: c.breed, name: look.name, fur: look.fur, ears: look.ears, tail: look.tail, acc, level, stage, active: key === s.active, at: c.at };
     });
     const seen = Object.keys(s.seen).filter((k) => !s.cats[k]).map((k) => ({ breed: k, stage: breedOf(k).stages[0].key }));
     return { cats, seen };
@@ -6078,7 +6135,7 @@ class Collector {
     const s = this.herd();
     if (!s.stray || this.shown === s.stray.at) return;
     const b = breedOf(s.stray.breed);
-    this.host.send('pet:friend', { id: 'stray', kind: 'stray', until: s.stray.until, stray: { stage: b.stages[0].key, fur: b.fur, ears: b.ears } });
+    this.host.send('pet:friend', { id: 'stray', kind: 'stray', until: s.stray.until, stray: { stage: b.stages[0].key, ...this.strayLook() } });
     this.shown = s.stray.at;
   }
 
@@ -7784,6 +7841,7 @@ class KitHost {
       subfolders: this.plugin.subFolders ? this.plugin.subFolders() : {}, // 1.6.0
       stages: this.plugin.collect ? this.plugin.collect.stages() : STAGES,
       collection: this.plugin.collect ? this.plugin.collect.summary() : null,
+      variants: this.plugin.collect ? this.plugin.collect.variants() : null, // [Plus] 데려온 고양이 품종의 자연 변종 (옷장이 이 안에서만 보여 준다)
       furs: FURS,
       formula: { CHARS_PER_XP, XP_PER_LINK, XP_PER_NOTE, XP_PER_SESSION, XP_PER_TASK, TASK_COINS },
       goal: this.goals.progress(), // 오늘의 목표 (1.5.0)
@@ -8496,8 +8554,10 @@ class KitHost {
     if ('cardPrefs' in allowed) allowed.cardPrefs = cleanCardPrefs(allowed.cardPrefs);
     if ('theme' in allowed && !THEMES.includes(allowed.theme)) delete allowed.theme;
     // 귀 모양은 정해진 것 중 하나만 (레벨과 상관없이 다 열려 있다)
-    if ('ears' in allowed && !EAR_SHAPES.includes(allowed.ears)) delete allowed.ears;
-    if ('tail' in allowed && !TAIL_SHAPES.includes(allowed.tail)) delete allowed.tail;
+    // [Plus] 데려온 고양이 품종의 자연 변종 안에서만 (처음 고양이는 null = 다). 털색도 아래서 같이 본다
+    const V = this.plugin.collect ? this.plugin.collect.variants() : null;
+    if ('ears' in allowed && (!EAR_SHAPES.includes(allowed.ears) || (V && !V.ears.includes(allowed.ears)))) delete allowed.ears;
+    if ('tail' in allowed && (!TAIL_SHAPES.includes(allowed.tail) || (V && !V.tail.includes(allowed.tail)))) delete allowed.tail;
     for (const k of ['outfit', 'motions']) {
       if (k in allowed && (typeof allowed[k] !== 'object' || Array.isArray(allowed[k]))) delete allowed[k];
     }
@@ -8525,9 +8585,9 @@ class KitHost {
     if ('fur' in allowed) {
       const f = FURS.find((x) => x.key === allowed.fur);
       // 별 전용 털색은 별 상점에서 산 것만 (shop.owned 가 개발자 모드면 전부 연다)
-      // [Plus] 레벨은 모은 고양이 중 가장 높은 레벨로 연다
-      const lv = this.growth ? this.growth.unlockLevel || this.growth.level : 1;
-      if (!f || (f.stars ? !shop.owned('fur_' + f.key) : lv < f.level && !settings.get('devMode'))) delete allowed.fur;
+      // [Plus] 처음 고양이는 모은 고양이 중 가장 높은 레벨로 연다. 변종이 있는 품종은 그 변종 안에서 이 고양이의 레벨로 (별 털색은 품종과 상관없다)
+      const lv = this.growth ? (V ? this.growth.level : this.growth.unlockLevel || this.growth.level) : 1;
+      if (!f || (V && !f.stars && !V.fur.includes(f.key)) || (f.stars ? !shop.owned('fur_' + f.key) : lv < f.level && !settings.get('devMode'))) delete allowed.fur;
     }
     let wore = false;
     if ('accessory' in allowed) {
@@ -10760,6 +10820,7 @@ class ModalCat {
       r.setAccessory(L.accessory || 'none');
       r.setFur(L.fur);
       r.setEars(L.ears);
+      if (L.tail) r.setTail(L.tail);
       r.setMood('idle');
       this.r = r;
       r.frame();
@@ -12161,7 +12222,7 @@ class TameModal extends Modal {
     if (this.cat) this.cat.destroy();
     const stage = el.createDiv({ cls: 'vpp-stage' });
     const b = this.breed;
-    this.cat = new ModalCat(this.plugin, stage, { stage: b.stages[0].key, fur: b.fur, ears: b.ears });
+    this.cat = new ModalCat(this.plugin, stage, { stage: b.stages[0].key, ...this.collect.strayLook() }); // 이 길고양이의 변종 그대로
     stage.createEl('p', { cls: 'setting-item-description', text });
     return el;
   }
@@ -25757,7 +25818,10 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'breed.lark': '종달새 고양이', 'breed.hourglass': '모래시계 고양이',
       'stage.lark': '종달새 고양이', 'stage.lark2': '아침해 종달새', 'stage.lark3': '햇살 종달새',
       'stage.hourglass': '모래시계 고양이', 'stage.hourglass2': '흐르는 모래시계', 'stage.hourglass3': '시간지기 모래시계',
-      'breed.kasa': '삿갓 고양이', 'stage.kasa': '삿갓 고양이', 'stage.kasa2': '길 떠난 삿갓 고양이', 'stage.kasa3': '선승 삿갓 고양이',
+      'breed.dango': '경단 고양이', 'stage.dango': '경단 고양이', 'stage.dango2': '찹쌀떡 고양이', 'stage.dango3': '가가미모치 고양이',
+      'item.kasa': '삿갓', 'item.clovercollar': '클로버 목걸이', 'item.strawcape': '도롱이', 'item.pilgrimpack': '봇짐 지팡이', 'item.prayerbeads': '염주', 'item.enso': '원상',
+      'item.pilgrimset': '길 떠난 삿갓 세트', 'item.zenset': '선승 세트', 'item.wagasa': '종이 우산', 'item.lantern': '등롱', 'item.teabowl': '찻사발', 'item.inkbrush': '붓',
+      'ward.breedSub': '이 품종이 타고나는 털색이에요. 별 털색은 어느 품종이든 입을 수 있어요',
       'need.links': '링크', 'need.correct': '이은 카드', 'need.chars': '글자', 'need.nights': '밤에 쓴 날', 'need.days': '쓴 날', 'need.dawns': '아침에 쓴 날', 'need.focus': '집중 세션',
       'home.toNextAny': '<b>{stage}</b>까지: {list}',
       'cats.title': '고양이 도감',
@@ -25860,7 +25924,10 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'breed.lark': 'Lark cat', 'breed.hourglass': 'Hourglass cat',
       'stage.lark': 'Lark cat', 'stage.lark2': 'Sunrise lark', 'stage.lark3': 'Sunbeam lark',
       'stage.hourglass': 'Hourglass cat', 'stage.hourglass2': 'Sandfall hourglass', 'stage.hourglass3': 'Timekeeper',
-      'breed.kasa': 'Bamboo hat cat', 'stage.kasa': 'Bamboo hat cat', 'stage.kasa2': 'Wandering pilgrim', 'stage.kasa3': 'Zen master',
+      'breed.dango': 'Dango cat', 'stage.dango': 'Dango cat', 'stage.dango2': 'Daifuku cat', 'stage.dango3': 'Kagami mochi cat',
+      'item.kasa': 'Bamboo hat', 'item.clovercollar': 'Clover collar', 'item.strawcape': 'Straw raincoat', 'item.pilgrimpack': 'Pilgrim’s pack', 'item.prayerbeads': 'Prayer beads', 'item.enso': 'Ensō',
+      'item.pilgrimset': 'Wandering pilgrim', 'item.zenset': 'Zen master', 'item.wagasa': 'Paper parasol', 'item.lantern': 'Paper lantern', 'item.teabowl': 'Tea bowl', 'item.inkbrush': 'Ink brush',
+      'ward.breedSub': 'The coats this breed is born with. Star furs fit any breed',
       'need.links': 'links', 'need.correct': 'connections', 'need.chars': 'chars', 'need.nights': 'late nights', 'need.days': 'writing days', 'need.dawns': 'early mornings', 'need.focus': 'focus sessions',
       'home.toNextAny': 'To <b>{stage}</b>: {list}',
       'cats.title': 'Cat catalog',
@@ -25963,7 +26030,10 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'breed.lark': '雲雀貓', 'breed.hourglass': '沙漏貓',
       'stage.lark': '雲雀貓', 'stage.lark2': '晨曦雲雀貓', 'stage.lark3': '日光雲雀貓',
       'stage.hourglass': '沙漏貓', 'stage.hourglass2': '流沙沙漏貓', 'stage.hourglass3': '時之守護沙漏貓',
-      'breed.kasa': '斗笠貓', 'stage.kasa': '斗笠貓', 'stage.kasa2': '行腳斗笠貓', 'stage.kasa3': '禪師斗笠貓',
+      'breed.dango': '糰子貓', 'stage.dango': '糰子貓', 'stage.dango2': '大福貓', 'stage.dango3': '鏡餅貓',
+      'item.kasa': '斗笠', 'item.clovercollar': '苜蓿項圈', 'item.strawcape': '蓑衣', 'item.pilgrimpack': '行腳行囊', 'item.prayerbeads': '念珠', 'item.enso': '圓相',
+      'item.pilgrimset': '行腳套裝', 'item.zenset': '禪師套裝', 'item.wagasa': '和傘', 'item.lantern': '紙燈籠', 'item.teabowl': '茶碗', 'item.inkbrush': '毛筆',
+      'ward.breedSub': '這個品種天生的毛色。星星毛色每個品種都能穿',
       'need.links': '連結', 'need.correct': '串連', 'need.chars': '字數', 'need.nights': '深夜寫作天數', 'need.days': '寫作天數', 'need.dawns': '早晨寫作天數', 'need.focus': '專注時段',
       'home.toNextAny': '距 <b>{stage}</b>：{list}',
       'cats.title': '貓咪圖鑑',
@@ -26066,7 +26136,10 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'breed.lark': 'Кошка-жаворонок', 'breed.hourglass': 'Песочная кошка',
       'stage.lark': 'Кошка-жаворонок', 'stage.lark2': 'Жаворонок зари', 'stage.lark3': 'Солнечный жаворонок',
       'stage.hourglass': 'Песочная кошка', 'stage.hourglass2': 'Струящийся песок', 'stage.hourglass3': 'Хранительница времени',
-      'breed.kasa': 'Кошка в соломенной шляпе', 'stage.kasa': 'Кошка в соломенной шляпе', 'stage.kasa2': 'Странница в шляпе', 'stage.kasa3': 'Дзен-мастер',
+      'breed.dango': 'Кот-данго', 'stage.dango': 'Кот-данго', 'stage.dango2': 'Кот-дайфуку', 'stage.dango3': 'Кот кагами-моти',
+      'item.kasa': 'Шляпа каса', 'item.clovercollar': 'Ошейник с клевером', 'item.strawcape': 'Соломенный плащ', 'item.pilgrimpack': 'Посох с узелком', 'item.prayerbeads': 'Чётки', 'item.enso': 'Энсо',
+      'item.pilgrimset': 'Странник в каса', 'item.zenset': 'Дзен-мастер', 'item.wagasa': 'Бумажный зонт', 'item.lantern': 'Бумажный фонарик', 'item.teabowl': 'Чайная пиала', 'item.inkbrush': 'Кисть для туши',
+      'ward.breedSub': 'Окрасы, с которыми рождается эта порода. Звёздные окрасы подходят любой породе',
       'need.links': 'ссылки', 'need.correct': 'связи', 'need.chars': 'символы', 'need.nights': 'поздние вечера', 'need.days': 'дни письма', 'need.dawns': 'ранние утра', 'need.focus': 'сеансы концентрации',
       'home.toNextAny': 'До <b>{stage}</b>: {list}',
       'cats.title': 'Каталог кошек',
@@ -43087,7 +43160,10 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'breed.lark': '종달새 고양이', 'breed.hourglass': '모래시계 고양이',
       'stage.lark': '종달새 고양이', 'stage.lark2': '아침해 종달새', 'stage.lark3': '햇살 종달새',
       'stage.hourglass': '모래시계 고양이', 'stage.hourglass2': '흐르는 모래시계', 'stage.hourglass3': '시간지기 모래시계',
-      'breed.kasa': '삿갓 고양이', 'stage.kasa': '삿갓 고양이', 'stage.kasa2': '길 떠난 삿갓 고양이', 'stage.kasa3': '선승 삿갓 고양이',
+      'breed.dango': '경단 고양이', 'stage.dango': '경단 고양이', 'stage.dango2': '찹쌀떡 고양이', 'stage.dango3': '가가미모치 고양이',
+      'item.kasa': '삿갓', 'item.clovercollar': '클로버 목걸이', 'item.strawcape': '도롱이', 'item.pilgrimpack': '봇짐 지팡이', 'item.prayerbeads': '염주', 'item.enso': '원상',
+      'item.pilgrimset': '길 떠난 삿갓 세트', 'item.zenset': '선승 세트', 'item.wagasa': '종이 우산', 'item.lantern': '등롱', 'item.teabowl': '찻사발', 'item.inkbrush': '붓',
+      'ward.breedSub': '이 품종이 타고나는 털색이에요. 별 털색은 어느 품종이든 입을 수 있어요',
       'need.links': '링크', 'need.correct': '이은 카드', 'need.chars': '글자', 'need.nights': '밤에 쓴 날', 'need.days': '쓴 날', 'need.dawns': '아침에 쓴 날', 'need.focus': '집중 세션',
       'home.toNextAny': '<b>{stage}</b>까지: {list}',
       'cats.title': '고양이 도감',
@@ -43190,7 +43266,10 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'breed.lark': 'Lark cat', 'breed.hourglass': 'Hourglass cat',
       'stage.lark': 'Lark cat', 'stage.lark2': 'Sunrise lark', 'stage.lark3': 'Sunbeam lark',
       'stage.hourglass': 'Hourglass cat', 'stage.hourglass2': 'Sandfall hourglass', 'stage.hourglass3': 'Timekeeper',
-      'breed.kasa': 'Bamboo hat cat', 'stage.kasa': 'Bamboo hat cat', 'stage.kasa2': 'Wandering pilgrim', 'stage.kasa3': 'Zen master',
+      'breed.dango': 'Dango cat', 'stage.dango': 'Dango cat', 'stage.dango2': 'Daifuku cat', 'stage.dango3': 'Kagami mochi cat',
+      'item.kasa': 'Bamboo hat', 'item.clovercollar': 'Clover collar', 'item.strawcape': 'Straw raincoat', 'item.pilgrimpack': 'Pilgrim’s pack', 'item.prayerbeads': 'Prayer beads', 'item.enso': 'Ensō',
+      'item.pilgrimset': 'Wandering pilgrim', 'item.zenset': 'Zen master', 'item.wagasa': 'Paper parasol', 'item.lantern': 'Paper lantern', 'item.teabowl': 'Tea bowl', 'item.inkbrush': 'Ink brush',
+      'ward.breedSub': 'The coats this breed is born with. Star furs fit any breed',
       'need.links': 'links', 'need.correct': 'connections', 'need.chars': 'chars', 'need.nights': 'late nights', 'need.days': 'writing days', 'need.dawns': 'early mornings', 'need.focus': 'focus sessions',
       'home.toNextAny': 'To <b>{stage}</b>: {list}',
       'cats.title': 'Cat catalog',
@@ -43293,7 +43372,10 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'breed.lark': '雲雀貓', 'breed.hourglass': '沙漏貓',
       'stage.lark': '雲雀貓', 'stage.lark2': '晨曦雲雀貓', 'stage.lark3': '日光雲雀貓',
       'stage.hourglass': '沙漏貓', 'stage.hourglass2': '流沙沙漏貓', 'stage.hourglass3': '時之守護沙漏貓',
-      'breed.kasa': '斗笠貓', 'stage.kasa': '斗笠貓', 'stage.kasa2': '行腳斗笠貓', 'stage.kasa3': '禪師斗笠貓',
+      'breed.dango': '糰子貓', 'stage.dango': '糰子貓', 'stage.dango2': '大福貓', 'stage.dango3': '鏡餅貓',
+      'item.kasa': '斗笠', 'item.clovercollar': '苜蓿項圈', 'item.strawcape': '蓑衣', 'item.pilgrimpack': '行腳行囊', 'item.prayerbeads': '念珠', 'item.enso': '圓相',
+      'item.pilgrimset': '行腳套裝', 'item.zenset': '禪師套裝', 'item.wagasa': '和傘', 'item.lantern': '紙燈籠', 'item.teabowl': '茶碗', 'item.inkbrush': '毛筆',
+      'ward.breedSub': '這個品種天生的毛色。星星毛色每個品種都能穿',
       'need.links': '連結', 'need.correct': '串連', 'need.chars': '字數', 'need.nights': '深夜寫作天數', 'need.days': '寫作天數', 'need.dawns': '早晨寫作天數', 'need.focus': '專注時段',
       'home.toNextAny': '距 <b>{stage}</b>：{list}',
       'cats.title': '貓咪圖鑑',
@@ -43396,7 +43478,10 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'breed.lark': 'Кошка-жаворонок', 'breed.hourglass': 'Песочная кошка',
       'stage.lark': 'Кошка-жаворонок', 'stage.lark2': 'Жаворонок зари', 'stage.lark3': 'Солнечный жаворонок',
       'stage.hourglass': 'Песочная кошка', 'stage.hourglass2': 'Струящийся песок', 'stage.hourglass3': 'Хранительница времени',
-      'breed.kasa': 'Кошка в соломенной шляпе', 'stage.kasa': 'Кошка в соломенной шляпе', 'stage.kasa2': 'Странница в шляпе', 'stage.kasa3': 'Дзен-мастер',
+      'breed.dango': 'Кот-данго', 'stage.dango': 'Кот-данго', 'stage.dango2': 'Кот-дайфуку', 'stage.dango3': 'Кот кагами-моти',
+      'item.kasa': 'Шляпа каса', 'item.clovercollar': 'Ошейник с клевером', 'item.strawcape': 'Соломенный плащ', 'item.pilgrimpack': 'Посох с узелком', 'item.prayerbeads': 'Чётки', 'item.enso': 'Энсо',
+      'item.pilgrimset': 'Странник в каса', 'item.zenset': 'Дзен-мастер', 'item.wagasa': 'Бумажный зонт', 'item.lantern': 'Бумажный фонарик', 'item.teabowl': 'Чайная пиала', 'item.inkbrush': 'Кисть для туши',
+      'ward.breedSub': 'Окрасы, с которыми рождается эта порода. Звёздные окрасы подходят любой породе',
       'need.links': 'ссылки', 'need.correct': 'связи', 'need.chars': 'символы', 'need.nights': 'поздние вечера', 'need.days': 'дни письма', 'need.dawns': 'ранние утра', 'need.focus': 'сеансы концентрации',
       'home.toNextAny': 'До <b>{stage}</b>: {list}',
       'cats.title': 'Каталог кошек',
@@ -49971,67 +50056,43 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
     },
   );
 
-  /* ── 삿갓: 접힌 귀 · 통통한 줄무늬 몸 · 초록 목걸이 · 흰 삿갓 → 길 떠난 삿갓(도롱이 · 봇짐 지팡이) → 선승 삿갓(붉은 턱끈 · 염주 · 먹 원상 · 꽃잎) ── */
-  const HAT = { W: '#f6efdd', w: '#dccfae', E: '#a08c62' };
-  const KASA_HEAD = ['.OBBBSBSBSBBBO.', '.OBBBBBSBBBBBO.', '.OBBBBBBBBBBBO.', 'OBBBBBBBBBBBBBO', 'OBBBBBBBBBBBBBO'];
-  const KASA_SIDE = ['OBSBBBMMMBBBSBO', 'OBBSBBMMMBBSBBO'];
-  const KASA_FEET = ['.OBBOOBBBOOBBO.', '..OO..OOO..OO..'];
-  const KASA_E = { eye: { w: 2, h: 2, spread: 3, dy: 0 } };
-  // 흰 삿갓: 귀를 덮는 넓은 챙과 뾰족한 꼭지 (왼쪽이 밝다). 잘 때도 쓴 채로
-  function kasaHat(g, a) {
-    this.pattern(['.......W.......', '......WWw......', '.....WWWww.....', '....WWWWwww....', '...WWWWWwwww...', 'EWWWWWWWwwwwwwE'], a.hx - 7, a.top - 5, HAT);
+  /* ── 경단: 접힌 귀 · 동글동글 통통한 줄무늬 몸 · 발그레한 볼 · 흰 턱 → 찹쌀떡(찹쌀가루 점) → 가가미모치(두 켤 몸 · 머리 위 잎 · 따뜻한 빛) ──
+   * 2026-12-05: 처음엔 삿갓 고양이였다. 삿갓 · 초록 목걸이는 코스튬이 됐다 (kit/accessories-plus.js) */
+  const DANGO_HEAD = ['.OBBBSBSBSBBBO.', '.OBBBBBSBBBBBO.', '.OBBBBBBBBBBBO.', 'OBBBBBBBBBBBBBO', 'OBBBBBBBBBBBBBO'];
+  const DANGO_SIDE = ['OBSBBBMMMBBBSBO', 'OBBSBBMMMBBSBBO'];
+  const DANGO_WAIST = '.OBSBBMMMBBSBO.'; // 가가미모치: 두 켤 사이 살짝 들어간 허리
+  const DANGO_FEET = ['.OBBOOBBBOOBBO.', '..OO..OOO..OO..'];
+  const DANGO_E = { eye: { w: 2, h: 2, spread: 3, dy: 0 } };
+  // 발그레한 볼과 흰 턱 (경단 특유의 동그란 얼굴)
+  function dangoFace(g, a) {
+    const P = '#f4a2a4';
+    for (const x of [a.eyeL - 3, a.eyeR + a.ew + 1]) this.pattern(['PP', 'PP'], x, a.my, { P });
+    this.pattern(['LLL'], a.fx - 1, a.my + 2, { L: g.c.light });
   }
-  // 초록 목걸이
-  function kasaCollar(g, a) {
-    this.pattern(['GGGGgGGGG'], a.hx - 4, a.neck, { G: '#8dc63f', g: '#4f8f2a' });
+  const dango1 = form([...DANGO_HEAD, DANGO_SIDE[0], DANGO_SIDE[1], DANGO_SIDE[0], ...DANGO_FEET], { x: 13, y: 5, rows: ['.OO.', 'OBBO', 'OSSO', 'OBBO', 'OSSO', '.OO.'] }, { ...DANGO_E, mark: dangoFace });
+  // 머리 · 어깨에 묻은 찹쌀가루. 숨 쉴 때 살짝 들썩인다
+  function dangoPowder(g, a, t) {
+    const b = per(t, 2.6, 1.3) ? 0 : 1;
+    for (const [dx, dy] of [[-4, 1], [-1, 0], [2, 1], [5, 2], [-6, 3], [4, 4]]) this.px(a.hx + dx, a.top + dy + (dx % 2 ? b : 0), '#fffaf0');
   }
-  const kasa1 = form([...KASA_HEAD, KASA_SIDE[0], KASA_SIDE[1], KASA_SIDE[0], ...KASA_FEET], { x: 13, y: 5, rows: ['.OO.', 'OBBO', 'OSSO', 'OBBO', 'OSSO', '.OO.'] }, { ...KASA_E, mark: marks(kasaHat, kasaCollar) });
-  const STRAW = { S: '#d9b86a', s: '#b08f3e' };
-  // 어깨에 두른 도롱이: 목 아래 짚 한 줄과 양옆으로 늘어진 가닥
-  function kasaCape(g, a) {
-    this.pattern(['sSsSsSsSsSs', 'S.s.....S.s', 's.......s..'], a.hx - 5, a.neck + 1, STRAW, false);
-  }
-  // 왼쪽 어깨 뒤 지팡이와 끝에 매단 봇짐 (가끔 흔들린다)
-  function kasaStaff(g, a, t) {
-    const K = '#6b4a2a';
-    const x = a.left - 2;
-    for (let y = a.neck - 7; y < a.ground; y++) this.px(x, y, K, false);
-    // 봇짐은 삿갓 챙 바깥, 지팡이 왼쪽에 매달린다 (가끔 흔들린다)
-    const sw = per(t, 1.2, 0.6) ? 0 : 1;
-    this.pattern(['.RR.', 'RrRR', 'RRRR', '.RR.'], x - 4 + sw, a.neck - 5, { R: '#c9473a', r: '#f0d8b0' }, false);
-  }
-  const kasa2 = form(
-    [...KASA_HEAD, KASA_SIDE[0], KASA_SIDE[1], KASA_SIDE[0], KASA_SIDE[1], ...KASA_FEET],
+  const dango2 = form(
+    [...DANGO_HEAD, DANGO_SIDE[0], DANGO_SIDE[1], DANGO_SIDE[0], DANGO_SIDE[1], ...DANGO_FEET],
     { x: 13, y: 4, rows: ['.OO.', 'OBBO', 'OSSO', 'OBBO', 'OSSO', 'OBBO', '.OO.'] },
-    { ...KASA_E, back: awake(kasaStaff), mark: marks(kasaHat, awake(kasaCape), kasaCollar) },
+    { ...DANGO_E, mark: marks(dangoFace, dangoPowder) },
   );
-  // 챙 양끝에서 내려오는 붉은 턱끈과 술
-  function kasaCord(g, a) {
-    const R = '#c9473a';
-    for (const x of [a.hx - 7, a.hx + 7]) {
-      this.px(x, a.top + 1, R, false);
-      this.px(x, a.top + 2, R, false);
-      this.pattern(['R', 'R'], x, a.top + 3, { R: '#e8705f' }, false);
-    }
+  // 머리 위 귤잎 한 가지 (가가미모치의 꼭대기)
+  function dangoLeaf(g, a) {
+    this.pattern(['G.g', 'GgG', '.s.'], a.hx - 1, a.top - 3, { G: '#5fae3a', g: '#8dd05a', s: '#8a6a3a' });
   }
-  // 목에 건 염주 (목걸이 아래 한 줄)
-  function kasaBeads(g, a) {
-    this.pattern(['K.k.K.k.K.k.K'], a.hx - 6, a.neck + 2, { K: '#4a2a16', k: '#8a5a32' }, false);
-  }
-  const kasa3 = form(
-    [...KASA_HEAD, KASA_SIDE[0], KASA_SIDE[1], KASA_SIDE[0], KASA_SIDE[1], KASA_SIDE[0], ...KASA_FEET],
+  const dango3 = form(
+    [...DANGO_HEAD, DANGO_SIDE[0], DANGO_SIDE[1], DANGO_WAIST, DANGO_SIDE[0], DANGO_SIDE[1], ...DANGO_FEET],
     { x: 13, y: 3, rows: ['.OO.', 'OBBO', 'OSSO', 'OBBO', 'OSSO', 'OBBO', 'OSSO', '.OO.'] },
     {
-      ...KASA_E,
+      ...DANGO_E,
       sparkle: '#fff7e6',
-      // 머리 뒤 먹으로 그린 원상(圓相): 오른쪽 위가 트여 있다
-      back: awake(function (g, a) {
-        for (let k = 2; k < 20; k++) {
-          const ang = (k * Math.PI * 2) / 20 - Math.PI / 2;
-          this.px(a.hx + Math.cos(ang) * 11, a.top + 3 + Math.sin(ang) * 10, k % 3 ? '#2a2a2a' : '#4a4a4a', false);
-        }
-      }),
-      mark: marks(kasaHat, awake(kasaCord), kasaCollar, awake(kasaBeads), orbit('#ffb7c5', 3, 13, 0.7)),
+      // 몸 둘레를 천천히 도는 따뜻한 빛
+      back: awake(orbit('#ffe3a3', 6, 12, 0.35)),
+      mark: marks(dangoFace, dangoPowder, awake(dangoLeaf)),
     },
   );
 
@@ -50050,7 +50111,7 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
     dragon: dragon1, dragon2, dragon3,
     lark: lark1, lark2, lark3,
     hourglass: hourglass1, hourglass2, hourglass3,
-    kasa: kasa1, kasa2, kasa3,
+    dango: dango1, dango2, dango3,
   });
   S.STAGES = Object.keys(S.STAGE);
 })(window);
@@ -63232,6 +63293,163 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
 })(window);
 
 ;if (window.PetSprite !== undefined) PetSprite = window.PetSprite; if (window.PixelArt !== undefined) PixelArt = window.PixelArt; if (window.I18N !== undefined) I18N = window.I18N; if (window.PetFriends !== undefined) PetFriends = window.PetFriends; if (window.PetToys !== undefined) PetToys = window.PetToys; if (window.PetSound !== undefined) PetSound = window.PetSound; if (window.ToyKit !== undefined) ToyKit = window.ToyKit; if (window.LpArt !== undefined) LpArt = window.LpArt;
+/* kit/accessories-plus.js */
+// [Plus] 코스튬 (2026-12-05). 삿갓 고양이에서 떼어 낸 삿갓 · 클로버 목걸이 · 도롱이 · 봇짐 지팡이 · 염주 · 원상과 두 세트,
+// 같은 결의 종이 우산 · 등롱 · 찻사발 · 붓. 목록 · 값은 core/shop.js, 이름은 i18n-plus 'item.<key>'. accessories-star.js 뒤에 읽는다
+(function (root) {
+  const { GROUND, heldPaw } = root.PetSprite.costumeKit;
+  const per = (t, every, len) => t % every < len;
+  const setHand = (r, a) => (r.pawsBusy ? null : a.curled ? { x: a.right + 2, y: GROUND - 2, curled: true } : { x: a.right + 1, y: a.cy + 1 });
+
+  const HAT = { W: '#f6efdd', w: '#dccfae', E: '#a08c62' };
+  const STRAW = { S: '#d9b86a', s: '#b08f3e' };
+  const RED = '#c9473a', red = '#e8705f';
+
+  // 흰 삿갓: 귀를 덮는 넓은 챙과 뾰족한 꼭지 (왼쪽이 밝다). 잘 때도 쓴 채로
+  function kasaHat(r, a) {
+    r.pattern(['.......W.......', '......WWw......', '.....WWWww.....', '....WWWWwww....', '...WWWWWwwww...', 'EWWWWWWWwwwwwwE'], a.hx - 7, a.top - 5, HAT);
+  }
+  // 챙 양끝에서 내려오는 붉은 턱끈과 술
+  function chinCord(r, a) {
+    for (const x of [a.hx - 7, a.hx + 7]) {
+      r.px(x, a.top + 1, RED, false);
+      r.px(x, a.top + 2, RED, false);
+      r.pattern(['R', 'R'], x, a.top + 3, { R: red }, false);
+    }
+  }
+  // 어깨에 두른 도롱이: 목 아래 짚 한 줄과 양옆으로 늘어진 가닥
+  // 몸통이 없는 단계(머리만 있는 고양이)에서는 발 위로 올려 입힌다
+  function strawCape(r, a) {
+    if (a.curled) return;
+    r.pattern(['sSsSsSsSsSs', 'S.s.....S.s', 's.......s..'], a.hx - 5, Math.min(a.neck + 1, GROUND - 4), STRAW, false);
+  }
+  // 목에 건 염주. 구슬이 하나씩 차례로 빛난다
+  function beads(r, a, t) {
+    if (a.curled) return;
+    const on = Math.floor(t * 2.5) % 7;
+    const y = Math.min(a.neck + 2, GROUND - 3);
+    for (let i = 0; i < 7; i++) r.px(a.hx - 6 + i * 2, y, i === on ? '#d8a860' : i % 2 ? '#8a5a32' : '#4a2a16', false);
+  }
+  // 왼쪽 어깨 뒤 지팡이와 끝에 매단 봇짐 (가끔 흔들린다)
+  function pack(r, a, t) {
+    if (a.curled) return;
+    const x = a.left - 2;
+    for (let y = a.neck - 7; y < GROUND; y++) r.px(x, y, '#6b4a2a', false);
+    const sw = per(t, 1.2, 0.6) ? 0 : 1;
+    r.pattern(['.RR.', 'RrRR', 'RRRR', '.RR.'], x - 4 + sw, a.neck - 5, { R: RED, r: '#f0d8b0' }, false);
+  }
+  // 머리 뒤 먹으로 그린 원상(圓相): 오른쪽 위가 트여 있다
+  function ensoRing(r, a) {
+    if (a.curled) return;
+    for (let k = 2; k < 20; k++) {
+      const ang = (k * Math.PI * 2) / 20 - Math.PI / 2;
+      r.px(a.hx + Math.cos(ang) * 11, a.top + 3 + Math.sin(ang) * 10, k % 3 ? '#2a2a2a' : '#4a4a4a', false);
+    }
+  }
+  // 몸 둘레를 도는 꽃잎 셋
+  function petals(r, a, t) {
+    if (a.curled) return;
+    for (let k = 0; k < 3; k++) {
+      const ang = t * 0.7 + (k * Math.PI * 2) / 3;
+      r.px(a.cx + Math.cos(ang) * 13, a.cy - 2 + Math.sin(ang) * 13 * 0.45, '#ffb7c5', false);
+    }
+  }
+
+  const ACC = {
+    kasa: { front(g, a) { kasaHat(this, a); } },
+    clovercollar: {
+      // 초록 목걸이에 클로버 잎 하나
+      front(g, a) {
+        this.pattern(['GGGGgGGGG'], a.hx - 4, a.neck, { G: '#8dc63f', g: '#4f8f2a' });
+        this.pattern(['.L.', 'LlL'], a.hx - 1, a.neck + 1, { L: '#5fae3a', l: '#2f7a1e' });
+      },
+    },
+    strawcape: { front(g, a) { strawCape(this, a); } },
+    pilgrimpack: { back(g, a, c, t) { pack(this, a, t); } },
+    prayerbeads: { front(g, a, c, t) { beads(this, a, t); } },
+    enso: {
+      back(g, a) { ensoRing(this, a); },
+      front(g, a, c, t) { petals(this, a, t); },
+    },
+    // 길 떠난 삿갓: 삿갓 + 도롱이 + 봇짐 지팡이
+    pilgrimset: {
+      back(g, a, c, t) { pack(this, a, t); },
+      front(g, a) { kasaHat(this, a); strawCape(this, a); },
+    },
+    // 선승: 삿갓 + 턱끈 + 염주 + 원상 · 꽃잎
+    zenset: {
+      back(g, a) { ensoRing(this, a); },
+      front(g, a, c, t) { kasaHat(this, a); chinCord(this, a); beads(this, a, t); petals(this, a, t); },
+    },
+    wagasa: {
+      // 머리 뒤로 펼친 붉은 종이 우산. 살이 비치고, 손잡이는 몸 뒤로 내려간다
+      back(g, a, c) {
+        if (a.curled) return;
+        const m = { K: c.K, R: RED, r: red, T: '#6b4a2a' };
+        this.pattern(['.......KKKKK.......', '.....KKRRrRRKK.....', '...KKRRrRRRrRRKK...', '..KRRrRRRRRRRrRRK..', '.KRrRRRRRRRRRRRrRK.', 'KRRRRrRRRRRRRrRRRRK', 'KKKKKKKKKKKKKKKKKKK'], a.hx - 9, a.top - 10, m, false);
+        for (let y = a.top - 3; y < GROUND; y++) this.px(a.hx + 1, y, m.T, false);
+      },
+    },
+    lantern: {
+      hand: true,
+      // 막대 끝에 매단 붉은 등롱. 불빛이 느리게 숨 쉰다. 잘 때는 옆 바닥에 내려놓는다
+      front(g, a, c, t) {
+        const h = setHand(this, a);
+        if (!h) return;
+        const m = { K: c.K, R: '#d8453a', r: '#f08a60', Y: '#ffd35c', T: '#6b4a2a' };
+        const L = ['.KKK.', 'KRRRK', 'KRrRK', 'KRRRK', 'KRrRK', '.KKK.', '..Y..'];
+        const glow = per(t, 2, 1) ? 'rgba(255,214,90,0.35)' : 'rgba(255,214,90,0.2)';
+        const x = h.curled ? h.x : h.x + 1, y = h.curled ? GROUND - 7 : h.y - 10;
+        for (const [i, j] of [[2, -1], [2, 6], [-1, 2], [5, 2], [-1, 4], [5, 4]]) this.px(x + i, y + j, glow, false);
+        this.pattern(L, x, y, m, false);
+        if (h.curled) return;
+        for (let k = 0; k < 9; k++) this.px(h.x, h.y - 1 - k, m.T);
+        heldPaw(this, g, h.x, h.y);
+      },
+    },
+    teabowl: {
+      hand: true,
+      // 청자 찻사발. 김이 세 줄 느릿하게 오른다
+      front(g, a, c, t) {
+        const h = setHand(this, a);
+        if (!h) return;
+        const m = { K: c.K, G: '#7fa58a', g: '#5f8468', T: '#b7a35a' };
+        const x = h.x - 2, y = h.curled ? GROUND - 4 : h.y - 5;
+        if (!h.curled) heldPaw(this, g, h.x, h.y);
+        this.pattern(['KTTTTTK', 'KGGGGGK', '.KgggK.', '..KKK..'], x, y, m);
+        for (let i = 0; i < 3; i++) {
+          const p = (t * 0.45 + i / 3) % 1;
+          this.px(x + 1 + i * 2 + Math.round(Math.sin(p * 6 + i)), y - 1 - Math.round(p * 5), `rgba(255,255,255,${(0.7 * (1 - p)).toFixed(2)})`, false);
+        }
+      },
+    },
+    inkbrush: {
+      hand: true,
+      // 붓을 비스듬히 치켜들었다 (붓끝이 오른쪽 위). 붓끝에서 가끔 먹이 한 방울 떨어진다
+      front(g, a, c, t) {
+        const h = setHand(this, a);
+        if (!h) return;
+        const T = '#b8864a', L = '#e0b070', S = '#c8c8c8', I = '#1a1a1a';
+        if (h.curled) return this.pattern(['KKKKKKKKKKK', 'KLTTTTTSIIK', 'KKKKKKKKKKK'], h.x, GROUND - 3, { K: c.K, T, L, S, I });
+        heldPaw(this, g, h.x, h.y);
+        // 자루 둘 굵기로 대각선: 손 아래 둘 · 손 위 다섯 · 쇠테 하나 · 먹 묻은 끝 둘
+        for (let k = -2; k <= 7; k++) {
+          const col = k >= 6 ? I : k === 5 ? S : k % 2 ? T : L;
+          this.px(h.x + k, h.y - k, col);
+          if (k < 6) this.px(h.x + k + 1, h.y - k, k === 5 ? S : T);
+        }
+        const tx = h.x + 7, ty = h.y - 6;
+        const p = (t % 2.2) / 2.2;
+        if (p < 0.5) this.px(tx, ty, I);
+        else this.px(tx, ty + Math.round((p - 0.5) * 2 * (GROUND - ty)), `rgba(26,26,26,${(1.5 - p).toFixed(2)})`, false);
+      },
+    },
+  };
+
+  Object.assign(root.PetSprite.ACCESSORIES, ACC);
+})(window);
+
+;if (window.PetSprite !== undefined) PetSprite = window.PetSprite; if (window.PixelArt !== undefined) PixelArt = window.PixelArt; if (window.I18N !== undefined) I18N = window.I18N; if (window.PetFriends !== undefined) PetFriends = window.PetFriends; if (window.PetToys !== undefined) PetToys = window.PetToys; if (window.PetSound !== undefined) PetSound = window.PetSound; if (window.ToyKit !== undefined) ToyKit = window.ToyKit; if (window.LpArt !== undefined) LpArt = window.LpArt;
 /* kit/motions.js */
 // 모션. sprite.js 의 PetRenderer.play(key) 로 틀거나, 기분마다 계속 반복하게 걸어 둔다.
 //  len               : 한 바퀴 길이(초). loop 이면 반복해도 자연스럽게 이어지는 모션
@@ -70347,6 +70565,7 @@ function startFriend(f) {
     r.setStage(f.stray.stage);
     r.setFur(f.stray.fur);
     r.setEars(f.stray.ears);
+    if (f.stray.tail) r.setTail(f.stray.tail);
     r.setAccessory('none');
     r.setMood('idle');
   } else if (f.fur != null) {
@@ -77449,11 +77668,13 @@ function achTip(id) {
 // ---------- 털색 고르기 ----------
 // 레벨이 닿은 털색만 고를 수 있다. 잠긴 건 '레벨 N에 열려요'
 function openFurPicker() {
-  // [Plus] 모은 고양이 중 가장 높은 레벨로 연다
-  const lv = D.growth ? D.growth.unlockLevel || D.growth.level : 1;
+  // [Plus] 처음 고양이는 모은 고양이 중 가장 높은 레벨로 연다. 변종이 있는 품종은 그 품종의 털색만, 이 고양이의 레벨로 (별 털색은 늘 보인다)
+  const V = D.variants;
+  const lv = D.growth ? (V ? D.growth.level : D.growth.unlockLevel || D.growth.level) : 1;
   const now = D.settings.fur || 'cheese';
   const stage = D.growth ? D.growth.stageKey : 'cat';
   const cells = (D.furs || [])
+    .filter((f) => !V || f.stars || V.fur.includes(f.key))
     .map((f) => {
       // 별 전용 털색은 별 상점에서 산 것만 (8차)
       const starRow = f.stars ? (D.shop.star || []).find((x) => x.key === 'fur_' + f.key) : null;
@@ -77467,7 +77688,7 @@ function openFurPicker() {
     .join('');
   const el = openModal(
     `<div class="modal-top"><h2>${t('ward.fur')}</h2><button class="btn ghost small" data-close>${t('modal.close')}</button></div>
-    <p class="muted" style="margin-top:-4px">${t('ward.furSub')}</p>
+    <p class="muted" style="margin-top:-4px">${t(V ? 'ward.breedSub' : 'ward.furSub')}</p>
     <div class="fur-grid">${cells}</div>`,
     'fur-modal',
   );
@@ -77486,7 +77707,8 @@ function openFurPicker() {
 // 레벨과 상관없이 13가지가 다 열려 있다. 첫 실행 안내(이름 짓기)와 옷장이 같은 칸을 쓴다
 function earCells(now) {
   const stage = D.growth ? D.growth.stageKey : 'cat';
-  return PetSprite.EAR_KEYS.map(
+  // [Plus] 변종이 있는 품종은 그 귀만
+  return PetSprite.EAR_KEYS.filter((k) => !D.variants || D.variants.ears.includes(k)).map(
     (k) => `<button class="fur-cell ${k === now ? 'on' : ''}" data-ear-pick="${k}">
         <span class="fur-view"><canvas class="pixel" data-stage="${stage}" data-acc="none" data-ears="${k}"></canvas></span>
         <span class="nm">${esc(t('ear.' + k))}</span>
@@ -77516,7 +77738,7 @@ function openEarPicker() {
 function openTailPicker() {
   const now = D.settings.tail || 'long';
   const stage = D.growth ? D.growth.stageKey : 'cat';
-  const cells = PetSprite.TAIL_KEYS.map(
+  const cells = PetSprite.TAIL_KEYS.filter((k) => !D.variants || D.variants.tail.includes(k)).map( // [Plus] 변종이 있는 품종은 그 꼬리만
     (k) => `<button class="fur-cell ${k === now ? 'on' : ''}" data-tail-pick="${k}">
         <span class="fur-view"><canvas class="pixel" data-stage="${stage}" data-acc="none" data-tail="${k}"></canvas></span>
         <span class="nm">${esc(t('tail.' + k))}</span>
@@ -79247,7 +79469,7 @@ const TABS = {
     if (!C) return '';
     const mine = C.cats.map(
       (c) => `<div class="panel gcell ${c.active ? 'cat-on' : ''}">
-        <canvas class="pixel" data-stage="${esc(c.stage)}" data-furkey="${esc(c.fur)}" data-ears="${esc(c.ears)}" data-acc="${esc(c.acc)}" data-mood="active"></canvas>
+        <canvas class="pixel" data-stage="${esc(c.stage)}" data-furkey="${esc(c.fur)}" data-ears="${esc(c.ears)}" data-tail="${esc(c.tail || 'long')}" data-acc="${esc(c.acc)}" data-mood="active"></canvas>
         <div class="gnm">${esc(c.name)} <span class="glv">Lv.${c.level}</span></div>
         <div class="gsub">${esc(t('breed.' + c.breed))}${stageName(c.stage) !== t('breed.' + c.breed) ? ` · ${esc(stageName(c.stage))}` : ''}</div>
         <div class="fr-call">${

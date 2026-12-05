@@ -406,6 +406,19 @@ const ACCESSORIES = [
   { key: 'xdimensionrift', price: 0, stars: 4, slot: 'effect' },
   { key: 'xcrystalsanctum', price: 0, stars: 4, slot: 'effect' },
   { key: 'xspiritkoi', price: 0, stars: 4, slot: 'effect' },
+  // --- [Plus] 2026-12-05: 삿갓 고양이에서 떼어 낸 것들과 같은 결의 소품. 그림은 kit/accessories-plus.js ---
+  { key: 'kasa', price: 400, level: 15, slot: 'head' },
+  { key: 'clovercollar', price: 300, level: 10, slot: 'neck' },
+  { key: 'teabowl', price: 350, level: 15, slot: 'hand' },
+  { key: 'strawcape', price: 450, level: 20, slot: 'neck' },
+  { key: 'lantern', price: 450, level: 20, slot: 'hand' },
+  { key: 'inkbrush', price: 400, level: 20, slot: 'hand' },
+  { key: 'pilgrimpack', price: 600, level: 25, slot: 'back' },
+  { key: 'prayerbeads', price: 500, level: 25, slot: 'neck' },
+  { key: 'pilgrimset', price: 1300, level: 30, slot: 'set', covers: ['head', 'neck', 'back'] },
+  { key: 'wagasa', price: 800, level: 33, slot: 'back' },
+  { key: 'enso', price: 900, level: 36, slot: 'effect' },
+  { key: 'zenset', price: 2000, level: 42, slot: 'set', covers: ['head', 'neck', 'effect'] },
 ];
 
 // 코스튬 칸. 이 순서대로 겹쳐 그린다 (뒤에 있는 것부터: 효과 → 등 → 목 → 얼굴 → 세트 → 머리 → 손)

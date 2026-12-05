@@ -2059,6 +2059,7 @@ function startFriend(f) {
     r.setStage(f.stray.stage);
     r.setFur(f.stray.fur);
     r.setEars(f.stray.ears);
+    if (f.stray.tail) r.setTail(f.stray.tail);
     r.setAccessory('none');
     r.setMood('idle');
   } else if (f.fur != null) {

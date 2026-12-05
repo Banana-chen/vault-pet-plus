@@ -991,11 +991,13 @@ function achTip(id) {
 // ---------- 털색 고르기 ----------
 // 레벨이 닿은 털색만 고를 수 있다. 잠긴 건 '레벨 N에 열려요'
 function openFurPicker() {
-  // [Plus] 모은 고양이 중 가장 높은 레벨로 연다
-  const lv = D.growth ? D.growth.unlockLevel || D.growth.level : 1;
+  // [Plus] 처음 고양이는 모은 고양이 중 가장 높은 레벨로 연다. 변종이 있는 품종은 그 품종의 털색만, 이 고양이의 레벨로 (별 털색은 늘 보인다)
+  const V = D.variants;
+  const lv = D.growth ? (V ? D.growth.level : D.growth.unlockLevel || D.growth.level) : 1;
   const now = D.settings.fur || 'cheese';
   const stage = D.growth ? D.growth.stageKey : 'cat';
   const cells = (D.furs || [])
+    .filter((f) => !V || f.stars || V.fur.includes(f.key))
     .map((f) => {
       // 별 전용 털색은 별 상점에서 산 것만 (8차)
       const starRow = f.stars ? (D.shop.star || []).find((x) => x.key === 'fur_' + f.key) : null;
@@ -1009,7 +1011,7 @@ function openFurPicker() {
     .join('');
   const el = openModal(
     `<div class="modal-top"><h2>${t('ward.fur')}</h2><button class="btn ghost small" data-close>${t('modal.close')}</button></div>
-    <p class="muted" style="margin-top:-4px">${t('ward.furSub')}</p>
+    <p class="muted" style="margin-top:-4px">${t(V ? 'ward.breedSub' : 'ward.furSub')}</p>
     <div class="fur-grid">${cells}</div>`,
     'fur-modal',
   );
@@ -1028,7 +1030,8 @@ function openFurPicker() {
 // 레벨과 상관없이 13가지가 다 열려 있다. 첫 실행 안내(이름 짓기)와 옷장이 같은 칸을 쓴다
 function earCells(now) {
   const stage = D.growth ? D.growth.stageKey : 'cat';
-  return PetSprite.EAR_KEYS.map(
+  // [Plus] 변종이 있는 품종은 그 귀만
+  return PetSprite.EAR_KEYS.filter((k) => !D.variants || D.variants.ears.includes(k)).map(
     (k) => `<button class="fur-cell ${k === now ? 'on' : ''}" data-ear-pick="${k}">
         <span class="fur-view"><canvas class="pixel" data-stage="${stage}" data-acc="none" data-ears="${k}"></canvas></span>
         <span class="nm">${esc(t('ear.' + k))}</span>
@@ -1058,7 +1061,7 @@ function openEarPicker() {
 function openTailPicker() {
   const now = D.settings.tail || 'long';
   const stage = D.growth ? D.growth.stageKey : 'cat';
-  const cells = PetSprite.TAIL_KEYS.map(
+  const cells = PetSprite.TAIL_KEYS.filter((k) => !D.variants || D.variants.tail.includes(k)).map( // [Plus] 변종이 있는 품종은 그 꼬리만
     (k) => `<button class="fur-cell ${k === now ? 'on' : ''}" data-tail-pick="${k}">
         <span class="fur-view"><canvas class="pixel" data-stage="${stage}" data-acc="none" data-tail="${k}"></canvas></span>
         <span class="nm">${esc(t('tail.' + k))}</span>
@@ -2789,7 +2792,7 @@ const TABS = {
     if (!C) return '';
     const mine = C.cats.map(
       (c) => `<div class="panel gcell ${c.active ? 'cat-on' : ''}">
-        <canvas class="pixel" data-stage="${esc(c.stage)}" data-furkey="${esc(c.fur)}" data-ears="${esc(c.ears)}" data-acc="${esc(c.acc)}" data-mood="active"></canvas>
+        <canvas class="pixel" data-stage="${esc(c.stage)}" data-furkey="${esc(c.fur)}" data-ears="${esc(c.ears)}" data-tail="${esc(c.tail || 'long')}" data-acc="${esc(c.acc)}" data-mood="active"></canvas>
         <div class="gnm">${esc(c.name)} <span class="glv">Lv.${c.level}</span></div>
         <div class="gsub">${esc(t('breed.' + c.breed))}${stageName(c.stage) !== t('breed.' + c.breed) ? ` · ${esc(stageName(c.stage))}` : ''}</div>
         <div class="fr-call">${

@@ -49,7 +49,7 @@ class TameModal extends Modal {
     if (this.cat) this.cat.destroy();
     const stage = el.createDiv({ cls: 'vpp-stage' });
     const b = this.breed;
-    this.cat = new ModalCat(this.plugin, stage, { stage: b.stages[0].key, fur: b.fur, ears: b.ears });
+    this.cat = new ModalCat(this.plugin, stage, { stage: b.stages[0].key, ...this.collect.strayLook() }); // 이 길고양이의 변종 그대로
     stage.createEl('p', { cls: 'setting-item-description', text });
     return el;
   }

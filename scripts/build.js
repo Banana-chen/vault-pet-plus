@@ -37,6 +37,7 @@ const COMMON = [
   'kit/accessories-sets6.js',
   'kit/accessories-7.js',
   'kit/accessories-star.js',
+  'kit/accessories-plus.js', // [Plus] 삿갓 · 등롱 같은 포크 코스튬 (2026-12-05)
   'kit/motions.js',
   'kit/reactions.js',
   'kit/toys.js',

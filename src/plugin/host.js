@@ -1367,6 +1367,7 @@ class KitHost {
       subfolders: this.plugin.subFolders ? this.plugin.subFolders() : {}, // 1.6.0
       stages: this.plugin.collect ? this.plugin.collect.stages() : STAGES,
       collection: this.plugin.collect ? this.plugin.collect.summary() : null,
+      variants: this.plugin.collect ? this.plugin.collect.variants() : null, // [Plus] 데려온 고양이 품종의 자연 변종 (옷장이 이 안에서만 보여 준다)
       furs: FURS,
       formula: { CHARS_PER_XP, XP_PER_LINK, XP_PER_NOTE, XP_PER_SESSION, XP_PER_TASK, TASK_COINS },
       goal: this.goals.progress(), // 오늘의 목표 (1.5.0)
@@ -2079,8 +2080,10 @@ class KitHost {
     if ('cardPrefs' in allowed) allowed.cardPrefs = cleanCardPrefs(allowed.cardPrefs);
     if ('theme' in allowed && !THEMES.includes(allowed.theme)) delete allowed.theme;
     // 귀 모양은 정해진 것 중 하나만 (레벨과 상관없이 다 열려 있다)
-    if ('ears' in allowed && !EAR_SHAPES.includes(allowed.ears)) delete allowed.ears;
-    if ('tail' in allowed && !TAIL_SHAPES.includes(allowed.tail)) delete allowed.tail;
+    // [Plus] 데려온 고양이 품종의 자연 변종 안에서만 (처음 고양이는 null = 다). 털색도 아래서 같이 본다
+    const V = this.plugin.collect ? this.plugin.collect.variants() : null;
+    if ('ears' in allowed && (!EAR_SHAPES.includes(allowed.ears) || (V && !V.ears.includes(allowed.ears)))) delete allowed.ears;
+    if ('tail' in allowed && (!TAIL_SHAPES.includes(allowed.tail) || (V && !V.tail.includes(allowed.tail)))) delete allowed.tail;
     for (const k of ['outfit', 'motions']) {
       if (k in allowed && (typeof allowed[k] !== 'object' || Array.isArray(allowed[k]))) delete allowed[k];
     }
@@ -2108,9 +2111,9 @@ class KitHost {
     if ('fur' in allowed) {
       const f = FURS.find((x) => x.key === allowed.fur);
       // 별 전용 털색은 별 상점에서 산 것만 (shop.owned 가 개발자 모드면 전부 연다)
-      // [Plus] 레벨은 모은 고양이 중 가장 높은 레벨로 연다
-      const lv = this.growth ? this.growth.unlockLevel || this.growth.level : 1;
-      if (!f || (f.stars ? !shop.owned('fur_' + f.key) : lv < f.level && !settings.get('devMode'))) delete allowed.fur;
+      // [Plus] 처음 고양이는 모은 고양이 중 가장 높은 레벨로 연다. 변종이 있는 품종은 그 변종 안에서 이 고양이의 레벨로 (별 털색은 품종과 상관없다)
+      const lv = this.growth ? (V ? this.growth.level : this.growth.unlockLevel || this.growth.level) : 1;
+      if (!f || (V && !f.stars && !V.fur.includes(f.key)) || (f.stars ? !shop.owned('fur_' + f.key) : lv < f.level && !settings.get('devMode'))) delete allowed.fur;
     }
     let wore = false;
     if ('accessory' in allowed) {

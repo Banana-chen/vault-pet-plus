@@ -8,7 +8,7 @@
  *
  * 만남 조건 · 확률은 사용자에게 보여 주지 않는다 (새로움). 여기 숫자를 바꿔도 이미 생긴 표는 그대로다.
  */
-const { BREEDS, START_BREED, breedOf } = require('./breeds');
+const { BREEDS, START_BREED, breedOf, rollLook } = require('./breeds');
 
 // 이 조건을 처음 넘으면 만남 표가 하나 생긴다 (한 번씩만)
 const TRIGGERS = [
@@ -34,7 +34,7 @@ const TRIGGERS = [
   ['dawn', (m) => m.dawn],
   ['focus3', (m) => m.focusTotal >= 3],
   ['focus10', (m) => m.focusTotal >= 10],
-  ['focus20', (m) => m.focusTotal >= 20], // 2026-12-05 삿갓 고양이와 함께 (옛 저장에도 새 표가 생기게)
+  ['focus20', (m) => m.focusTotal >= 20], // 2026-12-05 경단 고양이와 함께 (옛 저장에도 새 표가 생기게)
   ['weekend', (m) => m.weekend],
   ['notes3', (m) => m.notesToday >= 3],
   ['notes5', (m) => m.notesToday >= 5],
@@ -179,10 +179,11 @@ function pickBreed(s, rand = Math.random, today = null) {
   return pool[pool.length - 1].key;
 }
 
-function startStray(s, breed, today, now) {
+// look = 이 길고양이의 털색 · 귀 · 꼬리 (품종의 자연 변종 안에서 무작위, breeds.js rollLook). 데려오면 그대로 그 고양이 것이 된다
+function startStray(s, breed, today, now, rand = Math.random) {
   const i = s.tickets.findIndex((t) => t.due <= today);
   const tickets = i < 0 ? s.tickets : s.tickets.filter((_, j) => j !== i);
-  return { ...s, tickets, seen: { ...s.seen, [breed]: s.seen[breed] || now }, stray: { breed, at: now, until: now + STRAY_MS } };
+  return { ...s, tickets, seen: { ...s.seen, [breed]: s.seen[breed] || now }, stray: { breed, at: now, until: now + STRAY_MS, look: rollLook(breedOf(breed), rand) } };
 }
 
 const strayHere = (s, now) => !!s.stray && now < s.stray.until;

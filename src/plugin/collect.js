@@ -2,11 +2,12 @@
 /*
  * [Plus] 고양이 모으기를 옵시디언 · 고양이(host)와 잇는 자리. 규칙은 core/collection.js, 품종은 core/breeds.js.
  *  - 데려온 고양이만 경험치를 받는다 (growthOpts → host.recomputeGrowth)
- *  - 고양이마다 생김새(털색 · 귀 · 코스튬)와 이름을 따로 기억한다. 바꿀 때 설정에 갈아 끼운다
+ *  - 고양이마다 생김새(털색 · 귀 · 꼬리 · 코스튬)와 이름을 따로 기억한다. 바꿀 때 설정에 갈아 끼운다
+ *  - 털색 · 귀 · 꼬리는 그 품종의 자연 변종 안에서만 (core/breeds.js variantsOf). 길고양이는 그 안에서 무작위로 생긴다
  *  - 길고양이는 동네 친구 자리(pet:friend)를 빌려 바탕화면에 온다. 누르면 길들이기 창 (plugin/tame-modal.js)
  */
 const C = require('../core/collection');
-const { breedOf } = require('../core/breeds');
+const { breedOf, variantsOf } = require('../core/breeds');
 const { xpOf, levelOf } = require('../core/growth');
 const { dayNum } = require('../core/review');
 
@@ -102,13 +103,18 @@ class Collector {
 
   lookNow() {
     const s = this.plugin.settings;
-    return { fur: s.get('fur'), ears: s.get('ears'), outfit: s.get('outfit') || {}, name: s.get('petName') };
+    return { fur: s.get('fur'), ears: s.get('ears'), tail: s.get('tail') || 'long', outfit: s.get('outfit') || {}, name: s.get('petName') };
   }
 
   lookOf(key) {
     const c = this.herd().cats[key];
     const b = breedOf(c.breed);
-    return { fur: b.fur, ears: b.ears, outfit: {}, name: this.host.T.t('breed.' + c.breed), ...(c.look || {}) };
+    return { fur: b.fur, ears: b.ears, tail: 'long', outfit: {}, name: this.host.T.t('breed.' + c.breed), ...(c.look || {}) };
+  }
+
+  // 데려온 고양이 품종의 자연 변종 (옷장 · house:set 이 이 안에서만 고르게). 처음 고양이는 null = 다 열려 있다
+  variants() {
+    return variantsOf(breedOf(this.active()));
   }
 
   // key 는 하우스 iframe 에서 온다: 데려온 고양이 이름(자기 키)만 받는다
@@ -123,7 +129,7 @@ class Collector {
     this.set(s);
     const next = s.cats[key];
     const look = this.lookOf(key);
-    this.plugin.settings.set({ fur: look.fur, ears: look.ears, outfit: look.outfit, petName: String(look.name).slice(0, NAME_MAX) });
+    this.plugin.settings.set({ fur: look.fur, ears: look.ears, tail: look.tail, outfit: look.outfit, petName: String(look.name).slice(0, NAME_MAX) });
     // 바꾸기 직전에 쓴 글이 새 고양이의 '쓴 날'로 잡히지 않게
     this.lastChars = this.raw().chars;
     // 처음 데려온 고양이는 레벨 기억이 없다 → 레벨업 축하 없이 조용히 맞춘다
@@ -140,9 +146,18 @@ class Collector {
     let s = C.adopt(this.herd(), breed, { ...this.raw(), now });
     const b = breedOf(breed);
     const nm = String(name || this.host.T.t('breed.' + breed)).trim().slice(0, NAME_MAX);
-    this.set(C.setCat(s, breed, { look: { fur: b.fur, ears: b.ears, outfit: {}, name: nm } }));
+    // 길고양이로 왔을 때의 생김새 그대로 (옛 저장의 길고양이는 품종 기본)
+    this.set(C.setCat(s, breed, { look: { fur: b.fur, ears: b.ears, tail: 'long', ...this.strayLook(), outfit: {}, name: nm } }));
     // 바탕화면의 길고양이는 이제 우리 고양이가 됐으니 내보낸다
     this.dismissStray();
+  }
+
+  // 지금 와 있는 길고양이의 털색 · 귀 · 꼬리 (core/collection.js startStray 가 뽑는다). 없으면 품종 기본
+  strayLook() {
+    const s = this.herd();
+    if (!s.stray) return {};
+    const b = breedOf(s.stray.breed);
+    return { fur: b.fur, ears: b.ears, tail: 'long', ...(s.stray.look || {}) };
   }
 
   // 길고양이를 내보낸다 (떠남 · 달아남 · 데려옴).
@@ -164,7 +179,7 @@ class Collector {
       const stages = breedOf(c.breed).stages;
       const stage = key === s.active && this.host.growth ? this.host.growth.stageKey : stages[Math.min(C.catOf(s, key).peak, stages.length - 1)].key;
       const acc = Object.values(look.outfit || {}).filter(Boolean).join(',') || 'none';
-      return { key, breed: c.breed, name: look.name, fur: look.fur, ears: look.ears, acc, level, stage, active: key === s.active, at: c.at };
+      return { key, breed: c.breed, name: look.name, fur: look.fur, ears: look.ears, tail: look.tail, acc, level, stage, active: key === s.active, at: c.at };
     });
     const seen = Object.keys(s.seen).filter((k) => !s.cats[k]).map((k) => ({ breed: k, stage: breedOf(k).stages[0].key }));
     return { cats, seen };
@@ -248,7 +263,7 @@ class Collector {
     const s = this.herd();
     if (!s.stray || this.shown === s.stray.at) return;
     const b = breedOf(s.stray.breed);
-    this.host.send('pet:friend', { id: 'stray', kind: 'stray', until: s.stray.until, stray: { stage: b.stages[0].key, fur: b.fur, ears: b.ears } });
+    this.host.send('pet:friend', { id: 'stray', kind: 'stray', until: s.stray.until, stray: { stage: b.stages[0].key, ...this.strayLook() } });
     this.shown = s.stray.at;
   }
 

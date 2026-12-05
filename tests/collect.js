@@ -31,6 +31,28 @@ test('breeds: 15 품종, 처음 고양이는 원래 진화 조건 그대로, 품
   assert.ok(BREEDS.filter((b) => b.rarity === 'rare').length >= 1);
 });
 
+test('variants: 품종의 자연 변종은 기본 털색 · 귀를 품고 다 실제 키, 처음 고양이는 제한 없음, 길고양이는 그 안에서 생긴다', () => {
+  const { variantsOf, rollLook } = require(path.join(src, 'core/breeds'));
+  const { FURS, EAR_SHAPES, TAIL_SHAPES } = require(path.join(src, 'core/growth'));
+  const furKeys = FURS.filter((f) => !f.stars).map((f) => f.key);
+  assert.strictEqual(variantsOf(breedOf('cheese')), null);
+  for (const b of BREEDS.filter((x) => x.rarity !== 'start')) {
+    const v = variantsOf(b);
+    assert.strictEqual(v.fur[0], b.fur, b.key);
+    assert.strictEqual(v.ears[0], b.ears, b.key);
+    for (const f of v.fur) assert.ok(furKeys.includes(f), `${b.key} fur ${f}`);
+    for (const e of v.ears) assert.ok(EAR_SHAPES.includes(e), `${b.key} ears ${e}`);
+    for (const t of v.tail) assert.ok(TAIL_SHAPES.includes(t), `${b.key} tail ${t}`);
+    assert.ok(v.fur.length >= 2 && v.ears.length >= 2, `${b.key} 변종이 둘 이상`);
+  }
+  assert.deepStrictEqual(rollLook(breedOf('cheese')), { fur: 'cheese', ears: 'perk', tail: 'long' });
+  const d = rollLook(breedOf('dango'), () => 0.99);
+  assert.deepStrictEqual(d, { fur: 'cream', ears: 'mismatch', tail: 'bob' });
+  let s = { ...C.seed({}, 0), tickets: [{ why: 'luck', due: 1 }] };
+  s = C.startStray(s, 'dango', 1, 1000, () => 0);
+  assert.deepStrictEqual(s.stray.look, { fur: 'choco', ears: 'fold', tail: 'long' });
+});
+
 test('breeds: 단계마다 네 언어 이름 · 그림 · 전용 모션이 있고, 진화 조건의 습관은 habitsOf 가 세는 것이다', () => {
   const fs = require('fs');
   const I18N = require(path.join(src, 'kit/i18n'));

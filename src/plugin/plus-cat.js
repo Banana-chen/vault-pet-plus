@@ -44,6 +44,7 @@ class ModalCat {
       r.setAccessory(L.accessory || 'none');
       r.setFur(L.fur);
       r.setEars(L.ears);
+      if (L.tail) r.setTail(L.tail);
       r.setMood('idle');
       this.r = r;
       r.frame();
