@@ -1,13 +1,13 @@
 'use strict';
 // [Plus] 카드 잇기 (루만의 메모 상자식 복습): 옛 카드를 다시 보고 이을 만한 카드를 권한다. 외우기 시험이 아니다.
-//  - candidates: 이 카드와 이을 만한 카드 (서로 언급 · 같은 태그 · 같은 이웃 둘 + 우연히 뽑은 둘)
+//  - candidates: 이 카드와 이을 만한 카드 (서로 언급 · 같은 태그 · 같은 이웃이 많은 순 + 우연히 뽑은 한 장) · searchCards: 제목으로 찾기
 //  - reasonQuiz: 길들이기 문제. 내가 적은 이유를 보고 그 이유로 이은 카드를 고른다
 //  - neighborQuiz: 이유 문제가 모자랄 때. 이 카드와 정말 이어진 카드를 보기 넷 중에 고른다 (정답은 볼트의 실제 링크)
-//  - appendLink: 노트 끝에 '- [[대상]]：이유' 한 줄. 사용자가 버튼을 눌렀을 때만 쓴다 (plugin/plus.js)
+//  - appendLink: '- [[대상]]：이유' 한 줄을 노트 끝이나 정한 제목 아래에. 사용자가 버튼을 눌렀을 때만 쓴다 (plugin/plus.js)
 const { namesOf, firstParagraph } = require('./review');
 const { aliasOk } = require('./tidy');
 
-const EXCERPT = 120;
+const EXCERPT = 200;
 const excerptOf = (text) => firstParagraph(text).replace(/\s+/g, ' ').slice(0, EXCERPT);
 
 // resolvedLinks { src: { dst: n } } → 방향 없는 이웃 표 { path: Set }
@@ -36,20 +36,22 @@ function shuffle(list, rand) {
 const mentions = (a, b) => namesOf(b.title).filter(aliasOk).some((alias) => a.text.toLowerCase().includes(alias.toLowerCase()));
 
 // notes = [{ path, title, text, tags }] → [{ path, title, excerpt, why, via }] (why: mention | tag | neighbor | random)
-// 이미 이어진 카드는 빼고, 점수 높은 n-2 장 + 우연히 뽑은 두 장 (뻔한 연결은 이미 안다. 새 생각은 뜻밖의 연결에서 나온다)
-const LUCKY = 2;
-function candidates(note, notes, nb, rand = Math.random, n = 4, skip = []) {
+// 이미 이어진 카드는 빼고, 점수 높은 n-1 장 + 우연히 뽑은 한 장 (뻔한 연결은 이미 안다. 새 생각은 뜻밖의 연결에서 나온다)
+// 점수: 서로 언급 5 · 같은 이웃 하나마다 2 (셋까지) · 같은 태그 하나마다 2 (셋까지). 이웃 · 태그가 많이 겹칠수록 위로
+const LUCKY = 1;
+const CAP = 3;
+function candidates(note, notes, nb, rand = Math.random, n = 5, skip = []) {
   const mine = nb[note.path] || new Set();
   const titles = new Map(notes.map((x) => [x.path, x.title]));
   const scored = [];
   const rest = [];
   for (const o of notes) {
-    if (o.path === note.path || mine.has(o.path) || skip.includes(o.path) || note.text.includes(`[[${o.title}`)) continue;
-    const tag = (note.tags || []).find((t) => (o.tags || []).includes(t));
-    const shared = [...mine].find((p) => (nb[o.path] || new Set()).has(p));
+    if (!eligible(note, o, mine, skip)) continue;
+    const tags = (note.tags || []).filter((t) => (o.tags || []).includes(t));
+    const shared = [...mine].filter((p) => (nb[o.path] || new Set()).has(p));
     let score = 0, why = null, via = '';
-    if (shared) { score += 2; why = 'neighbor'; via = titles.get(shared) || ''; }
-    if (tag) { score += 2; why = 'tag'; via = tag; }
+    if (shared.length) { score += 2 * Math.min(shared.length, CAP); why = 'neighbor'; via = titles.get(shared[0]) || ''; }
+    if (tags.length) { score += 2 * Math.min(tags.length, CAP); why = 'tag'; via = tags[0]; }
     if (mentions(note, o) || mentions(o, note)) { score += 5; why = 'mention'; via = ''; }
     const c = { path: o.path, title: o.title, excerpt: excerptOf(o.text), why: why || 'random', via };
     (score ? scored : rest).push({ score: score + rand() * 0.5, c });
@@ -58,6 +60,23 @@ function candidates(note, notes, nb, rand = Math.random, n = 4, skip = []) {
   const lucky = shuffle(rest, rand).slice(0, Math.max(LUCKY, n - scored.length));
   const sure = scored.slice(0, Math.max(n - lucky.length, n - LUCKY));
   return [...sure, ...lucky].slice(0, n).map((x) => x.c);
+}
+
+// 후보가 될 수 있는 카드: 자기 자신 · 이미 이어진 카드 · 이번에 본 카드가 아닌 것
+function eligible(note, o, mine, skip) {
+  return o.path !== note.path && !mine.has(o.path) && !skip.includes(o.path) && !note.text.includes(`[[${o.title}`);
+}
+
+// 제목으로 찾기 (추천에 없는 카드와 잇고 싶을 때). 제목에 query 가 든 카드, 짧은 제목부터 n 장
+function searchCards(note, notes, nb, query, n = 8, skip = []) {
+  const q = String(query).trim().toLowerCase();
+  if (!q) return [];
+  const mine = nb[note.path] || new Set();
+  return notes
+    .filter((o) => eligible(note, o, mine, skip) && o.title.toLowerCase().includes(q))
+    .sort((a, b) => a.title.length - b.title.length || a.title.localeCompare(b.title))
+    .slice(0, n)
+    .map((o) => ({ path: o.path, title: o.title, excerpt: excerptOf(o.text), why: 'search', via: '' }));
 }
 
 // 노트에 적힌 '- [[대상]]：이유' 줄 (appendLink 가 쓰는 꼴, 반각 ':' 도 받는다). 이유가 빈 줄은 뺀다
@@ -110,12 +129,27 @@ function linkLine(target, reason = '') {
   return `- [[${target}]]${why ? `：${why}` : ''}`;
 }
 
-// 노트 끝에 링크 한 줄. 이미 그 카드로 가는 링크가 있으면 null. 끝이 링크 목록이면 바로 이어 붙인다
-function appendLink(text, target, reason = '') {
+// 링크 한 줄을 노트에 넣는다. 이미 그 카드로 가는 링크가 있으면 null.
+//  - heading 이 없으면 노트 끝에 (끝이 링크 목록이면 바로 이어 붙인다)
+//  - heading 이 있으면 그 제목 아래 섹션의 끝에. 그 제목이 없으면 노트 끝에 '## heading' 을 만들고 그 아래에
+function appendLink(text, target, reason = '', heading = '') {
   if (text.includes(`[[${target}]]`) || text.includes(`[[${target}|`)) return null;
+  const line = linkLine(target, reason);
   const body = text.replace(/\s+$/, '');
-  const last = body.split('\n').pop() || '';
-  return `${body}${body ? (/^- \[\[/.test(last) ? '\n' : '\n\n') : ''}${linkLine(target, reason)}\n`;
+  const lines = body.split('\n');
+  const head = String(heading).trim();
+  const isHead = (l) => /^#{1,6}\s+/.test(l);
+  const at = head ? lines.findIndex((l) => isHead(l) && l.replace(/^#{1,6}\s+/, '').trim() === head) : -1;
+  if (at < 0) {
+    if (head) return `${body}${body ? '\n\n' : ''}## ${head}\n${line}\n`;
+    const last = lines[lines.length - 1] || '';
+    return `${body}${body ? (/^- \[\[/.test(last) ? '\n' : '\n\n') : ''}${line}\n`;
+  }
+  let end = at + 1;
+  while (end < lines.length && !isHead(lines[end])) end++;
+  while (end > at + 1 && !lines[end - 1].trim()) end--;
+  lines.splice(end, 0, line);
+  return lines.join('\n') + '\n';
 }
 
 // 이유를 새 카드로: 이유가 첫 줄, 두 카드로 가는 링크 (from · to 는 링크 이름). 제목은 이유에서 파일 이름에 못 쓰는 글자를 뺀 것
@@ -136,4 +170,4 @@ function freePath(folder, title, taken) {
   return at(n === 1 ? title : `${title} ${n}`);
 }
 
-module.exports = { excerptOf, neighborsOf, candidates, neighborQuiz, reasonsOf, reasonQuiz, linkLine, appendLink, newCard, freePath };
+module.exports = { excerptOf, neighborsOf, candidates, searchCards, neighborQuiz, reasonsOf, reasonQuiz, linkLine, appendLink, newCard, freePath };

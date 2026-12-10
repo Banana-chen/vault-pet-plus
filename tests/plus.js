@@ -121,18 +121,39 @@ test('neighborQuiz: 이웃이 있는 카드만 문제가 되고, 정답은 실�
   assert.deepStrictEqual(connect.neighborQuiz(BOX.slice(0, 3), NB), [], '보기가 모자라면 문제를 내지 않는다');
 });
 
-test('candidates: 뻔한 카드는 둘까지, 나머지 둘은 우연히 뽑은 카드 (뜻밖의 연결)', () => {
+test('candidates: 다섯 장 중 우연히 뽑은 카드는 한 장, 뻔한 카드가 모자라면 우연으로 채운다', () => {
   const many = [N('A', 'A 是 B 也是 C 也是 D', ['#t']), ...['B', 'C', 'D', 'E', 'F', 'G'].map((t) => N(t, t + '。', ['#t']))];
   many.push(N('X', 'x。'), N('Y', 'y。'));
-  const list = connect.candidates(many[0], many, {}, () => 0.3, 4);
-  assert.strictEqual(list.length, 4);
-  assert.strictEqual(list.filter((c) => c.why === 'random').length, 2, list.map((c) => c.why).join());
+  const list = connect.candidates(many[0], many, {}, () => 0.3);
+  assert.strictEqual(list.length, 5);
+  assert.strictEqual(list.filter((c) => c.why === 'random').length, 1, list.map((c) => c.why).join());
+  const few = connect.candidates(N('Z', 'z。'), [N('Z', 'z。'), N('P', 'p。'), N('Q', 'q。')], {}, () => 0.3);
+  assert.deepStrictEqual(few.map((c) => c.why), ['random', 'random']);
 });
 
-test('dueToday: 밀린 카드 중 이어진 카드가 적은 것(외톨이)부터', () => {
+test('candidates: 같은 이웃 · 같은 태그가 많이 겹칠수록 위로 (하나씩만 겹치는 카드보다)', () => {
+  const box = [N('me', 'me', ['#a', '#b', '#c']), N('one', 'one', ['#a']), N('three', 'three', ['#a', '#b', '#c']), N('hub1', ''), N('hub2', ''), N('nb2', ''), N('nb1', '')];
+  const nb = connect.neighborsOf({ 'me.md': { 'hub1.md': 1, 'hub2.md': 1 }, 'nb2.md': { 'hub1.md': 1, 'hub2.md': 1 }, 'nb1.md': { 'hub1.md': 1 } });
+  const list = connect.candidates(box[0], box, nb, () => 0, 4);
+  assert.deepStrictEqual(list.slice(0, 2).map((c) => c.path).sort(), ['nb2.md', 'three.md']);
+  assert.deepStrictEqual(list.slice(2).map((c) => c.path).sort(), ['nb1.md', 'one.md']);
+});
+
+test('searchCards: 제목에 든 글자로 찾고, 자기 자신 · 이미 이어진 카드는 빼고, 짧은 제목부터', () => {
+  const box = [N('Kafka', 'k'), N('Kafka Streams', 'ks'), N('Kafka Connect', 'kc'), N('kafka 背壓', 'kb'), N('Pull', 'p')];
+  const nb = connect.neighborsOf({ 'Kafka.md': { 'Kafka Connect.md': 1 } });
+  assert.deepStrictEqual(connect.searchCards(box[0], box, nb, 'kafka').map((c) => c.title), ['kafka 背壓', 'Kafka Streams']);
+  assert.strictEqual(connect.searchCards(box[0], box, nb, 'kafka')[0].why, 'search');
+  assert.deepStrictEqual(connect.searchCards(box[0], box, nb, '  '), []);
+  assert.deepStrictEqual(connect.searchCards(box[0], box, nb, 'kafka', 8, ['kafka 背壓.md']).map((c) => c.title), ['Kafka Streams']);
+});
+
+test('dueToday: 밀린 카드 중 이어진 카드가 적은 것(외톨이)부터, 카드가 아니라고 한 노트는 빼고', () => {
   const deck = { 'hub.md': { b: 0, due: 1 }, 'lonely.md': { b: 0, due: 5 }, 'mid.md': { b: 0, due: 3 } };
   const degree = { 'hub.md': 9, 'mid.md': 2 };
   assert.deepStrictEqual(review.dueToday(deck, 7, 0, 10, degree), ['lonely.md', 'mid.md', 'hub.md']);
+  assert.deepStrictEqual(review.dueToday(deck, 7, 0, 10, degree, { 'lonely.md': 1 }), ['mid.md', 'hub.md']);
+  assert.deepStrictEqual(review.postpone({ b: 2, due: 3 }, 7), { b: 2, due: 8 }, '넘기면 상자는 그대로, 내일 다시');
   assert.deepStrictEqual(review.dueToday(deck, 7, 0), ['hub.md', 'mid.md', 'lonely.md'], 'degree 가 없으면 예전처럼');
 });
 
@@ -216,8 +237,10 @@ function fakePlus(paths) {
   const st = {};
   const g = { nextNeed: { level: 15, correct: 20 }, have: { correct: 0 } };
   const seen = { baseline: [] };
+  const settings = {};
   const plugin = {
     state: { get: (k) => st[k], set: (o) => Object.assign(st, o) },
+    settings: { get: (k) => settings[k], set: (o) => Object.assign(settings, o) },
     collect: { addCorrect: () => g.have.correct++ },
     pending: new Set(),
     baselineFile: async (f, text) => seen.baseline.push([f.path, text]),
@@ -244,14 +267,36 @@ function fakePlus(paths) {
   return { plus: new Plus(plugin), files, seen, plugin };
 }
 
-test('Plus.connect: 쓴 줄과 다음 단계까지 남은 수를 돌려주고, countCard 일 때만 이은 카드 +1', async () => {
-  const { plus } = fakePlus(['mq/Kafka.md']);
-  const a = await plus.connect('mq/Kafka.md', '背壓', '慢消費者', true);
-  assert.deepStrictEqual(a, { xp: 20, line: '- [[背壓]]：慢消費者', connectionsLeft: 19, nextStage: '공부 고양이' });
-  const b = await plus.connect('mq/Kafka.md', 'Pull', '拉', false);
+test('Plus.connect: 양쪽에 쓰고, 쓴 줄과 다음 단계까지 남은 수를 돌려주고, countCard 일 때만 이은 카드 +1', async () => {
+  const { plus, files } = fakePlus(['mq/Kafka.md', 'a/背壓.md', 'a/Pull.md']);
+  const a = await plus.connect('mq/Kafka.md', 'a/背壓.md', '慢消費者', true);
+  assert.deepStrictEqual(a, { xp: 20, line: '- [[背壓]]：慢消費者', back: true, connectionsLeft: 19, nextStage: '공부 고양이' });
+  assert.strictEqual(files.get('mq/Kafka.md').text, '본문\n\n- [[背壓]]：慢消費者\n');
+  assert.strictEqual(files.get('a/背壓.md').text, '본문\n\n- [[Kafka]]：慢消費者\n', '상대 카드에도 이쪽으로 오는 줄');
+  const b = await plus.connect('mq/Kafka.md', 'a/Pull.md', '拉', false);
   assert.strictEqual(b.connectionsLeft, 19, '같은 카드의 두 번째 연결은 세지 않는다');
   assert.strictEqual(plus.review().correct, 1);
-  assert.strictEqual(await plus.connect('mq/Kafka.md', 'X', '  ', true), null, '이유가 없으면 잇지 않는다');
+  assert.strictEqual(await plus.connect('mq/Kafka.md', 'a/Pull.md', '  ', true), null, '이유가 없으면 잇지 않는다');
+  assert.strictEqual(await plus.connect('mq/Kafka.md', 'a/없음.md', '이유', true), null, '없는 카드와는 잇지 않는다');
+});
+
+test('Plus.connect: 설정한 제목 아래에 쓰고, 한쪽만 쓰기도 되고, 넘기기 · 카드 아님은 덱에 남긴다', async () => {
+  const { plus, files, plugin } = fakePlus(['A.md', 'B.md']);
+  plugin.settings.set({ connectHeading: 'Related', connectBoth: false });
+  files.get('A.md').text = '# A\n\n글\n\n## Related\n- [[C]]\n\n## Log\n- x\n';
+  const r = await plus.connect('A.md', 'B.md', '이유', true);
+  assert.strictEqual(r.back, false);
+  assert.strictEqual(files.get('A.md').text, '# A\n\n글\n\n## Related\n- [[C]]\n- [[B]]：이유\n\n## Log\n- x\n');
+  assert.strictEqual(files.get('B.md').text, '본문\n', '한쪽만');
+  plus.setReview({ deck: { 'A.md': { b: 1, due: 0 }, 'B.md': { b: 0, due: 0 } }, due: 2 });
+  plus.skip('B.md');
+  assert.strictEqual(plus.review().deck['B.md'].b, 0, '넘기면 상자는 그대로');
+  assert.ok(plus.review().deck['B.md'].due > 0, '내일 다시');
+  plus.mute('A.md');
+  assert.ok(plus.review().muted['A.md']);
+  assert.strictEqual(plus.review().due, 0);
+  plus.rename('A.md', 'Z.md');
+  assert.ok(plus.review().muted['Z.md'] && !plus.review().muted['A.md'], '이름이 바뀌어도 카드 아님은 따라간다');
 });
 
 test('Plus.writeCard: 같은 폴더에, 대소문자만 다른 이름도 피하고, 옵시디언 링크 이름으로 잇고, 지금 글을 기준으로 잡는다', async () => {
@@ -263,6 +308,15 @@ test('Plus.writeCard: 같은 폴더에, 대소문자만 다른 이름도 피하�
   assert.ok(!plugin.pending.has(f.path));
   const root = await plus.writeCard('a/背壓.md', 'mq/Kafka.md', '根目錄?');
   assert.strictEqual(root.path, 'a/根目錄.md');
+});
+
+test('appendLink: 제목을 주면 그 섹션 끝에 (다음 제목 전, 빈 줄 앞), 제목이 없으면 끝에 만든다', () => {
+  const doc = '# T\n\n글\n\n## Related\n- [[A]]\n\n## Next\n본문\n';
+  assert.strictEqual(connect.appendLink(doc, 'B', '왜', 'Related'), '# T\n\n글\n\n## Related\n- [[A]]\n- [[B]]：왜\n\n## Next\n본문\n');
+  assert.strictEqual(connect.appendLink('글\n', 'B', '왜', 'Related'), '글\n\n## Related\n- [[B]]：왜\n');
+  assert.strictEqual(connect.appendLink('글\n\n## Related\n', 'B', '왜', 'Related'), '글\n\n## Related\n- [[B]]：왜\n', '빈 섹션');
+  assert.strictEqual(connect.appendLink('글\n\n### Related\n- [[A]]\n', 'B', '', 'Related'), '글\n\n### Related\n- [[A]]\n- [[B]]\n', '제목 단계는 상관없다');
+  assert.strictEqual(connect.appendLink(doc, 'A', '왜', 'Related'), null);
 });
 
 test('appendLink: 노트 끝에 링크와 이유 한 줄, 이미 이어져 있으면 null, 링크 목록 뒤에는 바로 붙인다', () => {

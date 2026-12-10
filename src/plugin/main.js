@@ -24,7 +24,8 @@ const { loadSafe, backupDaily, readJson } = require('./safedata');
 const { Plus, importOriginal } = require('./plus');
 const { Collector } = require('./collect');
 const { TameModal } = require('./tame-modal');
-const { ReviewModal, TidyModal } = require('./plus-modals');
+const { TidyModal } = require('./plus-modals');
+const { ConnectView, VIEW_TYPE: CONNECT_VIEW } = require('./connect-view');
 const { SyncBook } = require('./sync');
 const vaultmap = require('./vaultmap');
 const { VIEWS } = require('../core/skills');
@@ -281,6 +282,17 @@ class KitSettingTab extends PluginSettingTab {
       .setDesc(t('focus.cycleDesc'))
       .addToggle((tg) => tg.setValue(p.settings.get('focusCycle') === true).onChange((v) => p.host.setSettings({ focusCycle: v })));
 
+    // [Plus] 카드 잇기: 링크 줄을 어디에 · 양쪽에 쓸지 (plugin/plus.js connect)
+    new Setting(el).setName(t('plus.set')).setHeading();
+    new Setting(el)
+      .setName(t('plus.setHeading'))
+      .setDesc(t('plus.setHeadingDesc'))
+      .addText((tx) => tx.setPlaceholder('Related').setValue(p.settings.get('connectHeading') || '').onChange((v) => p.settings.set({ connectHeading: v.trim() })));
+    new Setting(el)
+      .setName(t('plus.setBoth'))
+      .setDesc(t('plus.setBothDesc'))
+      .addToggle((tg) => tg.setValue(p.settings.get('connectBoth') !== false).onChange((v) => p.settings.set({ connectBoth: v })));
+
     el.createEl('p', { text: t('set.disclaimer'), cls: 'setting-item-description kitcommit-disclaimer' });
   }
 }
@@ -404,6 +416,7 @@ class KitCommitPlugin extends Plugin {
     }
 
     this.registerView(VIEW_TYPE, (leaf) => new HouseView(leaf, this));
+    this.registerView(CONNECT_VIEW, (leaf) => new ConnectView(leaf, this)); // [Plus] 카드 잇기 판
     this.ribbon = this.addRibbonIcon(this.pixelIcon('catface', true) || 'cat', this.host.T.t('obs.openHouse'), () => this.openHouse());
     this.statusEl = this.addStatusBarItem();
     this.statusEl.addClass('kitcommit-status', 'mod-clickable');
@@ -475,8 +488,17 @@ class KitCommitPlugin extends Plugin {
 
   /* ── [Plus] 복습 · 링크 정리 ── */
 
+  // 카드 잇기 판을 오른쪽 사이드바에. 이미 열려 있으면 오늘 카드를 다시 받아 처음부터
   async openReview() {
-    new ReviewModal(this.app, this, await this.plus.dueCards()).open();
+    const { workspace } = this.app;
+    let leaf = workspace.getLeavesOfType(CONNECT_VIEW)[0];
+    if (leaf) {
+      if (leaf.view instanceof ConnectView) await leaf.view.load();
+    } else {
+      leaf = workspace.getRightLeaf(false);
+      await leaf.setViewState({ type: CONNECT_VIEW, active: true });
+    }
+    workspace.revealLeaf(leaf);
   }
 
   // 길고양이 길들이기 (바탕화면의 길고양이 · 말풍선을 누르면). 이미 떠났으면 알려만 준다

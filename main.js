@@ -1,5 +1,5 @@
 /*
- * Vault Pet 2.12.0-plus.1 — Obsidian plugin (built 2026-12-05)
+ * Vault Pet 2.12.0-plus.2 — Obsidian plugin (built 2026-12-10)
  * 옵시디언에 글을 쓸수록 자라는 도트 고양이. 소스: src/ (node scripts/build.js 로 이 파일을 만든다)
  * 비공식 팬메이드. Anthropic 과 관련이 없습니다.
  */
@@ -1186,14 +1186,14 @@ module.exports = {
 __defs["core/connect"] = function (module, exports, require) {
 'use strict';
 // [Plus] 카드 잇기 (루만의 메모 상자식 복습): 옛 카드를 다시 보고 이을 만한 카드를 권한다. 외우기 시험이 아니다.
-//  - candidates: 이 카드와 이을 만한 카드 (서로 언급 · 같은 태그 · 같은 이웃 둘 + 우연히 뽑은 둘)
+//  - candidates: 이 카드와 이을 만한 카드 (서로 언급 · 같은 태그 · 같은 이웃이 많은 순 + 우연히 뽑은 한 장) · searchCards: 제목으로 찾기
 //  - reasonQuiz: 길들이기 문제. 내가 적은 이유를 보고 그 이유로 이은 카드를 고른다
 //  - neighborQuiz: 이유 문제가 모자랄 때. 이 카드와 정말 이어진 카드를 보기 넷 중에 고른다 (정답은 볼트의 실제 링크)
-//  - appendLink: 노트 끝에 '- [[대상]]：이유' 한 줄. 사용자가 버튼을 눌렀을 때만 쓴다 (plugin/plus.js)
+//  - appendLink: '- [[대상]]：이유' 한 줄을 노트 끝이나 정한 제목 아래에. 사용자가 버튼을 눌렀을 때만 쓴다 (plugin/plus.js)
 const { namesOf, firstParagraph } = require('./review');
 const { aliasOk } = require('./tidy');
 
-const EXCERPT = 120;
+const EXCERPT = 200;
 const excerptOf = (text) => firstParagraph(text).replace(/\s+/g, ' ').slice(0, EXCERPT);
 
 // resolvedLinks { src: { dst: n } } → 방향 없는 이웃 표 { path: Set }
@@ -1222,20 +1222,22 @@ function shuffle(list, rand) {
 const mentions = (a, b) => namesOf(b.title).filter(aliasOk).some((alias) => a.text.toLowerCase().includes(alias.toLowerCase()));
 
 // notes = [{ path, title, text, tags }] → [{ path, title, excerpt, why, via }] (why: mention | tag | neighbor | random)
-// 이미 이어진 카드는 빼고, 점수 높은 n-2 장 + 우연히 뽑은 두 장 (뻔한 연결은 이미 안다. 새 생각은 뜻밖의 연결에서 나온다)
-const LUCKY = 2;
-function candidates(note, notes, nb, rand = Math.random, n = 4, skip = []) {
+// 이미 이어진 카드는 빼고, 점수 높은 n-1 장 + 우연히 뽑은 한 장 (뻔한 연결은 이미 안다. 새 생각은 뜻밖의 연결에서 나온다)
+// 점수: 서로 언급 5 · 같은 이웃 하나마다 2 (셋까지) · 같은 태그 하나마다 2 (셋까지). 이웃 · 태그가 많이 겹칠수록 위로
+const LUCKY = 1;
+const CAP = 3;
+function candidates(note, notes, nb, rand = Math.random, n = 5, skip = []) {
   const mine = nb[note.path] || new Set();
   const titles = new Map(notes.map((x) => [x.path, x.title]));
   const scored = [];
   const rest = [];
   for (const o of notes) {
-    if (o.path === note.path || mine.has(o.path) || skip.includes(o.path) || note.text.includes(`[[${o.title}`)) continue;
-    const tag = (note.tags || []).find((t) => (o.tags || []).includes(t));
-    const shared = [...mine].find((p) => (nb[o.path] || new Set()).has(p));
+    if (!eligible(note, o, mine, skip)) continue;
+    const tags = (note.tags || []).filter((t) => (o.tags || []).includes(t));
+    const shared = [...mine].filter((p) => (nb[o.path] || new Set()).has(p));
     let score = 0, why = null, via = '';
-    if (shared) { score += 2; why = 'neighbor'; via = titles.get(shared) || ''; }
-    if (tag) { score += 2; why = 'tag'; via = tag; }
+    if (shared.length) { score += 2 * Math.min(shared.length, CAP); why = 'neighbor'; via = titles.get(shared[0]) || ''; }
+    if (tags.length) { score += 2 * Math.min(tags.length, CAP); why = 'tag'; via = tags[0]; }
     if (mentions(note, o) || mentions(o, note)) { score += 5; why = 'mention'; via = ''; }
     const c = { path: o.path, title: o.title, excerpt: excerptOf(o.text), why: why || 'random', via };
     (score ? scored : rest).push({ score: score + rand() * 0.5, c });
@@ -1244,6 +1246,23 @@ function candidates(note, notes, nb, rand = Math.random, n = 4, skip = []) {
   const lucky = shuffle(rest, rand).slice(0, Math.max(LUCKY, n - scored.length));
   const sure = scored.slice(0, Math.max(n - lucky.length, n - LUCKY));
   return [...sure, ...lucky].slice(0, n).map((x) => x.c);
+}
+
+// 후보가 될 수 있는 카드: 자기 자신 · 이미 이어진 카드 · 이번에 본 카드가 아닌 것
+function eligible(note, o, mine, skip) {
+  return o.path !== note.path && !mine.has(o.path) && !skip.includes(o.path) && !note.text.includes(`[[${o.title}`);
+}
+
+// 제목으로 찾기 (추천에 없는 카드와 잇고 싶을 때). 제목에 query 가 든 카드, 짧은 제목부터 n 장
+function searchCards(note, notes, nb, query, n = 8, skip = []) {
+  const q = String(query).trim().toLowerCase();
+  if (!q) return [];
+  const mine = nb[note.path] || new Set();
+  return notes
+    .filter((o) => eligible(note, o, mine, skip) && o.title.toLowerCase().includes(q))
+    .sort((a, b) => a.title.length - b.title.length || a.title.localeCompare(b.title))
+    .slice(0, n)
+    .map((o) => ({ path: o.path, title: o.title, excerpt: excerptOf(o.text), why: 'search', via: '' }));
 }
 
 // 노트에 적힌 '- [[대상]]：이유' 줄 (appendLink 가 쓰는 꼴, 반각 ':' 도 받는다). 이유가 빈 줄은 뺀다
@@ -1296,12 +1315,27 @@ function linkLine(target, reason = '') {
   return `- [[${target}]]${why ? `：${why}` : ''}`;
 }
 
-// 노트 끝에 링크 한 줄. 이미 그 카드로 가는 링크가 있으면 null. 끝이 링크 목록이면 바로 이어 붙인다
-function appendLink(text, target, reason = '') {
+// 링크 한 줄을 노트에 넣는다. 이미 그 카드로 가는 링크가 있으면 null.
+//  - heading 이 없으면 노트 끝에 (끝이 링크 목록이면 바로 이어 붙인다)
+//  - heading 이 있으면 그 제목 아래 섹션의 끝에. 그 제목이 없으면 노트 끝에 '## heading' 을 만들고 그 아래에
+function appendLink(text, target, reason = '', heading = '') {
   if (text.includes(`[[${target}]]`) || text.includes(`[[${target}|`)) return null;
+  const line = linkLine(target, reason);
   const body = text.replace(/\s+$/, '');
-  const last = body.split('\n').pop() || '';
-  return `${body}${body ? (/^- \[\[/.test(last) ? '\n' : '\n\n') : ''}${linkLine(target, reason)}\n`;
+  const lines = body.split('\n');
+  const head = String(heading).trim();
+  const isHead = (l) => /^#{1,6}\s+/.test(l);
+  const at = head ? lines.findIndex((l) => isHead(l) && l.replace(/^#{1,6}\s+/, '').trim() === head) : -1;
+  if (at < 0) {
+    if (head) return `${body}${body ? '\n\n' : ''}## ${head}\n${line}\n`;
+    const last = lines[lines.length - 1] || '';
+    return `${body}${body ? (/^- \[\[/.test(last) ? '\n' : '\n\n') : ''}${line}\n`;
+  }
+  let end = at + 1;
+  while (end < lines.length && !isHead(lines[end])) end++;
+  while (end > at + 1 && !lines[end - 1].trim()) end--;
+  lines.splice(end, 0, line);
+  return lines.join('\n') + '\n';
 }
 
 // 이유를 새 카드로: 이유가 첫 줄, 두 카드로 가는 링크 (from · to 는 링크 이름). 제목은 이유에서 파일 이름에 못 쓰는 글자를 뺀 것
@@ -1322,7 +1356,7 @@ function freePath(folder, title, taken) {
   return at(n === 1 ? title : `${title} ${n}`);
 }
 
-module.exports = { excerptOf, neighborsOf, candidates, neighborQuiz, reasonsOf, reasonQuiz, linkLine, appendLink, newCard, freePath };
+module.exports = { excerptOf, neighborsOf, candidates, searchCards, neighborQuiz, reasonsOf, reasonQuiz, linkLine, appendLink, newCard, freePath };
 
 };
 
@@ -3074,12 +3108,15 @@ function renameInDeck(deck, from, to) {
   return Object.fromEntries(Object.entries(deck).map(([k, c]) => [moved(k), c]));
 }
 
+// 다음에 보기: 상자는 그대로, 내일 다시 (넘긴 카드는 본 것으로 치지 않는다)
+const postpone = (card, today) => ({ ...card, due: today + 1 });
+
 // 오늘 낼 카드: 이어진 카드가 적은 것(외톨이)부터, 그다음 오래 밀린 것부터, 하루 DAILY_CAP 장까지
-// degree = { path: 이웃 수 } (없으면 밀린 순서만)
-function dueToday(deck, today, doneToday, cap = DAILY_CAP, degree = {}) {
+// degree = { path: 이웃 수 } (없으면 밀린 순서만). muted = { path: 언제 } 카드가 아니라고 한 노트는 내지 않는다
+function dueToday(deck, today, doneToday, cap = DAILY_CAP, degree = {}, muted = {}) {
   const d = (p) => degree[p] || 0;
   return Object.entries(deck)
-    .filter(([, c]) => c.due <= today)
+    .filter(([p, c]) => c.due <= today && !muted[p])
     .sort((a, b) => d(a[0]) - d(b[0]) || a[1].due - b[1].due || a[0].localeCompare(b[0]))
     .slice(0, Math.max(0, cap - doneToday))
     .map(([p]) => p);
@@ -3088,7 +3125,7 @@ function dueToday(deck, today, doneToday, cap = DAILY_CAP, degree = {}) {
 // 현지 시각 기준 날짜 번호
 const dayNum = (d = new Date()) => Math.floor((d.getTime() - d.getTimezoneOffset() * 60_000) / 86_400_000);
 
-module.exports = { BOX_DAYS, DAILY_CAP, REVIEW_XP, namesOf, firstParagraph, schedule, syncDeck, renameInDeck, dueToday, dayNum };
+module.exports = { BOX_DAYS, DAILY_CAP, REVIEW_XP, namesOf, firstParagraph, schedule, postpone, syncDeck, renameInDeck, dueToday, dayNum };
 
 };
 
@@ -6161,6 +6198,295 @@ class Collector {
 }
 
 module.exports = { Collector };
+
+};
+
+__defs["plugin/connect-view"] = function (module, exports, require) {
+'use strict';
+// [Plus] 카드 잇기 판 (오른쪽 사이드바, 옵시디언 ItemView). 편집기를 가리지 않는다:
+//  - 옛 카드 · 후보의 제목을 누르면 편집기에서 열리고 (Ctrl 로 새 탭), 올리면 옵시디언의 페이지 미리보기가 뜬다
+//  - 추천이 마땅치 않으면 제목으로 찾아서 잇는다
+//  - 후보를 고르고 이유 한 줄을 적어야 잇는다 (이유가 알맹이). 넘기기는 본 것으로 치지 않고, 카드 아님은 다시 내지 않는다
+// 노트 글은 setText 로만 넣는다 (HTML 로 그리지 않는다). 노트를 고치는 건 plus.connect · plus.writeCard 뿐이고, 버튼을 눌렀을 때만
+const { ItemView, Setting, Notice } = require('obsidian');
+const { ModalCat } = require('./plus-cat');
+
+const VIEW_TYPE = 'vault-pet-plus-connect';
+const SEARCH_MS = 150;
+
+class ConnectView extends ItemView {
+  constructor(leaf, plugin) {
+    super(leaf);
+    this.plugin = plugin;
+    this.plus = plugin.plus;
+    this.cards = [];
+    this.cat = null;
+  }
+
+  getViewType() {
+    return VIEW_TYPE;
+  }
+
+  getDisplayText() {
+    return this.t('plus.cmdReview');
+  }
+
+  getIcon() {
+    return 'link';
+  }
+
+  t(k, v) {
+    return this.plugin.host.T.t(k, v);
+  }
+
+  async onOpen() {
+    this.contentEl.addClass('vpp', 'vpp-view');
+    this.contentEl.toggleClass('vpp-still', !!this.plugin.settings.get('lowPower'));
+    await this.load();
+  }
+
+  onClose() {
+    this.wrap();
+    if (this.cat) this.cat.destroy();
+    this.contentEl.empty();
+  }
+
+  // 오늘 볼 카드를 새로 받아 처음부터
+  async load() {
+    this.wrap();
+    this.cards = await this.plus.dueCards();
+    this.i = 0;
+    this.links = 0;
+    this.xp = 0;
+    this.reasons = []; // 이번에 적은 이유 { from, to, reason } (끝에 모아 보여 준다)
+    this.render();
+  }
+
+  // 이어 놓고 '다음'을 안 누른 채 닫거나 다시 시작해도 그 카드는 본 것으로 (다음 상자로). 본 수만큼 말풍선
+  wrap() {
+    if (!this.cards.length) return;
+    if (this.linkedHere > 0 && this.i < this.cards.length) this.done(this.cards[this.i]);
+    this.plus.finish(this.links, this.i);
+    this.cards = [];
+  }
+
+  // 카드 한 장을 다 봤다: 다음 상자로
+  done(c) {
+    this.plus.visit(c.key);
+    this.linkedHere = 0;
+    this.i++;
+  }
+
+  // 제목 = 노트로 가는 링크. 누르면 편집기에서 (Ctrl 새 탭), 올리면 페이지 미리보기
+  link(parent, path, title) {
+    const a = parent.createEl('a', { cls: 'internal-link vpp-link', text: title, href: '#' });
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      this.app.workspace.openLinkText(path, '', e.ctrlKey || e.metaKey);
+    });
+    a.addEventListener('mouseover', (e) => {
+      this.app.workspace.trigger('hover-link', { event: e, source: VIEW_TYPE, hoverParent: this, targetEl: a, linktext: path, sourcePath: '' });
+    });
+    return a;
+  }
+
+  render() {
+    const el = this.contentEl;
+    el.empty();
+    if (this.cat) this.cat.destroy();
+    this.cat = null;
+    if (!this.cards.length) {
+      el.createEl('p', { text: this.t('plus.reviewEmpty') });
+      new Setting(el).addButton((b) => b.setButtonText(this.t('plus.again')).onClick(() => this.load()));
+      return;
+    }
+    if (this.i >= this.cards.length) {
+      el.createEl('p', { cls: 'vpp-result', text: this.t('plus.summary', { total: this.cards.length, links: this.links, xp: this.xp }) });
+      if (this.reasons.length) {
+        el.createEl('p', { cls: 'setting-item-description', text: this.t('plus.reasonsTitle') });
+        const list = el.createEl('ul', { cls: 'vpp-reasons' });
+        for (const x of this.reasons) list.createEl('li', { text: `${x.from} → ${x.to}：${x.reason}` });
+      }
+      new Setting(el).addButton((b) => b.setButtonText(this.t('plus.close')).setCta().onClick(() => this.leaf.detach()));
+      return;
+    }
+    const c = this.cards[this.i];
+    this.linkedHere = 0;
+    this.countedHere = false; // 이 카드를 '이은 카드'로 셌는지 (카드당 한 번)
+    this.picked = null;
+    this.shown = c.candidates.map((x) => x.path);
+    el.createEl('h4', { text: this.t('plus.reviewTitle', { i: this.i + 1, total: this.cards.length }) });
+    const stage = el.createDiv({ cls: 'vpp-stage' });
+    this.cat = new ModalCat(this.plugin, stage);
+    stage.createEl('p', { cls: 'setting-item-description', text: this.t('plus.reviewFrom', { name: this.plugin.settings.get('petName') }) });
+    const card = el.createDiv({ cls: 'vpp-question' });
+    this.link(card.createDiv({ cls: 'vpp-title' }), c.path, c.title);
+    if (c.question) card.appendText(c.question);
+    el.createEl('p', { cls: 'vpp-why', text: this.t('plus.linked', { n: c.linked }) });
+
+    // 찾기: 추천에 없는 카드도 제목으로
+    const search = el.createEl('input', { type: 'search', cls: 'vpp-input', attr: { placeholder: this.t('plus.search') } });
+    this.listEl = el.createDiv();
+    this.drawCandidates(c, c.candidates);
+    let timer = 0;
+    search.addEventListener('input', () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        const q = search.value.trim();
+        this.drawCandidates(c, q ? c.find(q, this.linkedPaths(c)) : c.candidates, !!q);
+      }, SEARCH_MS);
+    });
+
+    // 이유 (후보를 고른 뒤). 판 바닥에 붙어 있어서 후보를 훑는 동안에도 보인다
+    const foot = el.createDiv({ cls: 'vpp-foot' });
+    this.pickEl = foot.createDiv({ cls: 'vpp-why', text: this.t('plus.pick') });
+    this.reasonEl = foot.createEl('input', { type: 'text', cls: 'vpp-input', attr: { placeholder: this.t('plus.reason') } });
+    // 중국어 입력기로 글자를 고르는 중(조합 중)에 누른 Enter 는 확인이 아니다
+    this.reasonEl.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' || e.isComposing) return;
+      e.preventDefault();
+      this.go(c);
+    });
+    new Setting(foot)
+      .addButton((b) => b.setButtonText(this.t('plus.connect')).setCta().onClick(() => this.go(c)))
+      .addButton((b) =>
+        b.setButtonText(this.t('plus.reshuffle')).onClick(() => {
+          const more = c.more(this.shown);
+          this.shown.push(...more.map((x) => x.path));
+          search.value = '';
+          this.drawCandidates(c, more);
+        }),
+      );
+    new Setting(foot)
+      .addButton((b) =>
+        b
+          .setButtonText(this.t('plus.skip'))
+          .setTooltip(this.t('plus.skipDesc'))
+          .onClick(() => {
+            this.plus.skip(c.key);
+            this.i++;
+            this.render();
+          }),
+      )
+      .addButton((b) =>
+        b
+          .setButtonText(this.t('plus.notCard'))
+          .setTooltip(this.t('plus.notCardDesc'))
+          .onClick(() => {
+            this.plus.mute(c.key);
+            this.i++;
+            this.render();
+          }),
+      )
+      .addButton((b) =>
+        b.setButtonText(this.t('plus.next')).onClick(() => {
+          this.done(c);
+          this.render();
+        }),
+      );
+  }
+
+  // 이 카드에서 이번에 이은 카드들 (찾기 · 다시 뽑기에서 뺀다)
+  linkedPaths(c) {
+    return this.reasons.filter((x) => x.fromPath === c.path).map((x) => x.toPath);
+  }
+
+  drawCandidates(c, list, searching = false) {
+    const el = this.listEl;
+    el.empty();
+    this.picked = null;
+    this.pickEl && this.pickEl.setText(this.t('plus.pick'));
+    const linked = new Set(this.linkedPaths(c));
+    if (!list.length) el.createEl('p', { cls: 'vpp-why', text: this.t(searching ? 'plus.noMatch' : 'plus.noCands') });
+    for (const o of list) {
+      const box = el.createDiv({ cls: 'vpp-cand' });
+      this.link(box.createEl('b'), o.path, o.title);
+      box.createDiv({ cls: 'vpp-why', text: this.t('plus.why.' + o.why, { via: o.via }) });
+      if (o.excerpt) box.createDiv({ cls: 'vpp-excerpt', text: o.excerpt });
+      if (linked.has(o.path)) {
+        box.addClass('vpp-done');
+        box.createEl('p', { cls: 'vpp-result vpp-right', text: this.t('plus.connectedNoXp') });
+        continue;
+      }
+      box.addEventListener('click', () => this.pick(o, box));
+    }
+  }
+
+  pick(o, box) {
+    this.picked = o;
+    for (const x of this.listEl.querySelectorAll('.vpp-pick')) x.removeClass('vpp-pick');
+    box.addClass('vpp-pick');
+    this.pickEl.setText(this.t('plus.picked', { title: o.title }));
+    this.reasonEl.focus();
+  }
+
+  // 잇기: 고른 후보가 없거나 이유가 비면 그 자리를 짚어 준다
+  async go(c) {
+    const o = this.picked;
+    const box = this.listEl.querySelector('.vpp-pick');
+    if (!o || !box) {
+      this.pickEl.addClass('vpp-need');
+      window.setTimeout(() => this.pickEl.removeClass('vpp-need'), 800);
+      return;
+    }
+    const reason = this.reasonEl.value.trim();
+    if (!reason) {
+      this.reasonEl.addClass('vpp-need');
+      this.reasonEl.focus();
+      return;
+    }
+    this.reasonEl.removeClass('vpp-need');
+    this.reasonEl.disabled = true;
+    const countCard = !this.countedHere;
+    this.countedHere = true;
+    const res = await this.plus.connect(c.path, o.path, reason, countCard);
+    this.reasonEl.disabled = false;
+    if (res === null) {
+      if (countCard) this.countedHere = false;
+      new Notice(this.t('plus.connectFail'));
+      return;
+    }
+    this.links++;
+    this.linkedHere++;
+    this.xp += res.xp;
+    this.reasons.push({ from: c.title, to: o.title, reason, fromPath: c.path, toPath: o.path });
+    this.reasonEl.value = '';
+    this.picked = null;
+    this.pickEl.setText(this.t('plus.pick'));
+    if (this.cat) this.cat.act('right');
+    box.removeClass('vpp-pick');
+    box.addClass('vpp-done');
+    this.showResult(c, o, box, reason, res);
+  }
+
+  // 이은 뒤: 노트에 쓴 줄 · 상대에도 썼는지 · 이제 몇 장과 이어졌는지 · 다음 단계까지 · 이유를 새 카드로
+  showResult(c, o, box, reason, res) {
+    box.createEl('p', { cls: 'vpp-result vpp-right', text: res.xp ? this.t('plus.connected', { xp: res.xp }) : this.t('plus.connectedNoXp') });
+    box.createDiv({ cls: 'vpp-line', text: res.line });
+    const notes = [this.t('plus.linkedNow', { n: c.linked + this.linkedHere })];
+    if (res.back) notes.push(this.t('plus.alsoBack'));
+    if (res.connectionsLeft !== null) {
+      notes.push(res.connectionsLeft > 0 ? this.t('plus.left', { n: res.connectionsLeft, stage: res.nextStage }) : this.t('plus.ready', { stage: res.nextStage }));
+    }
+    box.createDiv({ cls: 'vpp-why', text: notes.join(' · ') });
+    const row = new Setting(box).addButton((b) =>
+      b.setButtonText(this.t('plus.newCard')).onClick(async (e) => {
+        e.stopPropagation();
+        b.setDisabled(true);
+        const f = await this.plus.writeCard(c.path, o.path, reason);
+        row.settingEl.remove();
+        if (!f) {
+          box.createEl('p', { cls: 'vpp-result vpp-wrong', text: this.t('plus.cardFail') });
+          return;
+        }
+        const made = box.createEl('p', { cls: 'vpp-result vpp-right' });
+        this.link(made, f.path, this.t('plus.cardMade', { title: f.basename }));
+      }),
+    );
+  }
+}
+
+module.exports = { ConnectView, VIEW_TYPE: VIEW_TYPE };
 
 };
 
@@ -9381,7 +9707,8 @@ const { loadSafe, backupDaily, readJson } = require('./safedata');
 const { Plus, importOriginal } = require('./plus');
 const { Collector } = require('./collect');
 const { TameModal } = require('./tame-modal');
-const { ReviewModal, TidyModal } = require('./plus-modals');
+const { TidyModal } = require('./plus-modals');
+const { ConnectView, VIEW_TYPE: CONNECT_VIEW } = require('./connect-view');
 const { SyncBook } = require('./sync');
 const vaultmap = require('./vaultmap');
 const { VIEWS } = require('../core/skills');
@@ -9638,6 +9965,17 @@ class KitSettingTab extends PluginSettingTab {
       .setDesc(t('focus.cycleDesc'))
       .addToggle((tg) => tg.setValue(p.settings.get('focusCycle') === true).onChange((v) => p.host.setSettings({ focusCycle: v })));
 
+    // [Plus] 카드 잇기: 링크 줄을 어디에 · 양쪽에 쓸지 (plugin/plus.js connect)
+    new Setting(el).setName(t('plus.set')).setHeading();
+    new Setting(el)
+      .setName(t('plus.setHeading'))
+      .setDesc(t('plus.setHeadingDesc'))
+      .addText((tx) => tx.setPlaceholder('Related').setValue(p.settings.get('connectHeading') || '').onChange((v) => p.settings.set({ connectHeading: v.trim() })));
+    new Setting(el)
+      .setName(t('plus.setBoth'))
+      .setDesc(t('plus.setBothDesc'))
+      .addToggle((tg) => tg.setValue(p.settings.get('connectBoth') !== false).onChange((v) => p.settings.set({ connectBoth: v })));
+
     el.createEl('p', { text: t('set.disclaimer'), cls: 'setting-item-description kitcommit-disclaimer' });
   }
 }
@@ -9761,6 +10099,7 @@ class KitCommitPlugin extends Plugin {
     }
 
     this.registerView(VIEW_TYPE, (leaf) => new HouseView(leaf, this));
+    this.registerView(CONNECT_VIEW, (leaf) => new ConnectView(leaf, this)); // [Plus] 카드 잇기 판
     this.ribbon = this.addRibbonIcon(this.pixelIcon('catface', true) || 'cat', this.host.T.t('obs.openHouse'), () => this.openHouse());
     this.statusEl = this.addStatusBarItem();
     this.statusEl.addClass('kitcommit-status', 'mod-clickable');
@@ -9832,8 +10171,17 @@ class KitCommitPlugin extends Plugin {
 
   /* ── [Plus] 복습 · 링크 정리 ── */
 
+  // 카드 잇기 판을 오른쪽 사이드바에. 이미 열려 있으면 오늘 카드를 다시 받아 처음부터
   async openReview() {
-    new ReviewModal(this.app, this, await this.plus.dueCards()).open();
+    const { workspace } = this.app;
+    let leaf = workspace.getLeavesOfType(CONNECT_VIEW)[0];
+    if (leaf) {
+      if (leaf.view instanceof ConnectView) await leaf.view.load();
+    } else {
+      leaf = workspace.getRightLeaf(false);
+      await leaf.setViewState({ type: CONNECT_VIEW, active: true });
+    }
+    workspace.revealLeaf(leaf);
   }
 
   // 길고양이 길들이기 (바탕화면의 길고양이 · 말풍선을 누르면). 이미 떠났으면 알려만 준다
@@ -10855,9 +11203,8 @@ module.exports = { ModalCat };
 
 __defs["plugin/plus-modals"] = function (module, exports, require) {
 'use strict';
-// [Plus] 카드 잇기 창 · 링크 정리 창 (옵시디언 모달). 노트 글은 setText 로만 넣는다 (HTML 로 그리지 않는다)
+// [Plus] 링크 정리 창 (옵시디언 모달). 카드 잇기는 plugin/connect-view.js (사이드바 판). 노트 글은 setText 로만 넣는다 (HTML 로 그리지 않는다)
 const { Modal, Setting, Notice } = require('obsidian');
-const { ModalCat } = require('./plus-cat');
 
 // 카드 한 장: 제목과 첫 단락 (가리지 않는다). 글은 setText 로만 넣는다
 function drawCard(parent, c) {
@@ -10865,183 +11212,6 @@ function drawCard(parent, c) {
   box.createDiv({ cls: 'vpp-title', text: c.title });
   if (c.question) box.appendText(c.question);
   return box;
-}
-
-// 카드 잇기: 옛 카드를 다시 보고, 이을 만한 카드 중에 고르고 이유를 적어 잇는다 (이유는 꼭). 맞고 틀림이 없다
-class ReviewModal extends Modal {
-  constructor(app, plugin, cards) {
-    super(app);
-    this.plugin = plugin;
-    this.plus = plugin.plus;
-    this.cards = cards;
-    this.i = 0;
-    this.links = 0;
-    this.xp = 0;
-    this.reasons = []; // 이번에 적은 이유 { from, to, reason } (끝에 모아 보여 준다)
-  }
-
-  t(k, v) {
-    return this.plugin.host.T.t(k, v);
-  }
-
-  onOpen() {
-    this.modalEl.addClass('vpp-modal');
-    this.modalEl.toggleClass('vpp-still', !!this.plugin.settings.get('lowPower'));
-    this.render();
-  }
-
-  onClose() {
-    if (this.cat) this.cat.destroy();
-    this.contentEl.empty();
-    // 이어 놓고 '다음'을 안 누른 채 닫아도 그 카드는 본 것으로 (다음 상자로)
-    if (this.linkedHere > 0 && this.i < this.cards.length) this.done(this.cards[this.i]);
-    this.plus.finish(this.links, this.i);
-  }
-
-  // 카드 한 장을 다 봤다: 다음 상자로
-  done(c) {
-    this.plus.visit(c.key);
-    this.linkedHere = 0;
-    this.countedHere = false;
-    this.i++;
-  }
-
-  render() {
-    const el = this.contentEl;
-    el.empty();
-    if (this.cat) this.cat.destroy();
-    this.cat = null;
-    if (!this.cards.length) {
-      this.titleEl.setText(this.t('plus.cmdReview'));
-      el.createEl('p', { text: this.t('plus.reviewEmpty') });
-      return;
-    }
-    if (this.i >= this.cards.length) {
-      this.titleEl.setText(this.t('plus.cmdReview'));
-      el.createEl('p', { cls: 'vpp-result', text: this.t('plus.summary', { total: this.cards.length, links: this.links, xp: this.xp }) });
-      // 이번에 적은 이유들: 오늘 생각해 낸 것
-      if (this.reasons.length) {
-        el.createEl('p', { cls: 'setting-item-description', text: this.t('plus.reasonsTitle') });
-        const list = el.createEl('ul', { cls: 'vpp-reasons' });
-        for (const x of this.reasons) list.createEl('li', { text: `${x.from} → ${x.to}：${x.reason}` });
-      }
-      new Setting(el).addButton((b) => b.setButtonText('OK').setCta().onClick(() => this.close()));
-      return;
-    }
-    const c = this.cards[this.i];
-    this.linkedHere = 0;
-    this.countedHere = false; // 이 카드를 '이은 카드'로 셌는지 (잇기를 기다리는 사이에 또 눌러도 한 번만)
-    this.shown = c.candidates.map((x) => x.path);
-    this.titleEl.setText(this.t('plus.reviewTitle', { i: this.i + 1, total: this.cards.length }));
-    const stage = el.createDiv({ cls: 'vpp-stage' });
-    this.cat = new ModalCat(this.plugin, stage);
-    stage.createEl('p', { cls: 'setting-item-description', text: this.t('plus.reviewFrom', { name: this.plugin.settings.get('petName') }) });
-    drawCard(el, c);
-    el.createEl('p', { cls: 'vpp-why', text: this.t('plus.linked', { n: c.linked }) });
-    this.listEl = el.createDiv();
-    this.drawCandidates(c, c.candidates);
-    new Setting(el)
-      .addButton((b) =>
-        b.setButtonText(this.t('plus.open')).onClick(() => {
-          this.done(c);
-          this.close();
-          this.app.workspace.openLinkText(c.path, '', false);
-        }),
-      )
-      .addButton((b) =>
-        b.setButtonText(this.t('plus.reshuffle')).onClick(() => {
-          const more = c.more(this.shown);
-          this.shown.push(...more.map((x) => x.path));
-          this.drawCandidates(c, more);
-        }),
-      )
-      .addButton((b) =>
-        b.setButtonText(this.t('plus.next')).setCta().onClick(() => {
-          this.done(c);
-          this.render();
-        }),
-      );
-  }
-
-  drawCandidates(c, list) {
-    const el = this.listEl;
-    el.empty();
-    if (!list.length) el.createEl('p', { cls: 'vpp-why', text: this.t('plus.noCands') });
-    for (const o of list) {
-      const box = el.createDiv({ cls: 'vpp-tidy vpp-cand' });
-      box.createEl('b', { text: o.title });
-      box.createDiv({ cls: 'vpp-why', text: this.t('plus.why.' + o.why, { via: o.via }) });
-      if (o.excerpt) box.createDiv({ cls: 'vpp-excerpt', text: o.excerpt });
-      const row = new Setting(box);
-      row.addButton((b) => b.setButtonText(this.t('plus.connect')).onClick(() => this.askReason(c, o, box, row)));
-    }
-  }
-
-  // 이은 뒤: 노트에 쓴 줄 · 이제 몇 장과 이어졌는지 · 다음 단계까지 · 이유를 새 카드로
-  showResult(c, o, box, reason, res) {
-    box.createEl('p', { cls: 'vpp-result vpp-right', text: res.xp ? this.t('plus.connected', { xp: res.xp }) : this.t('plus.connectedNoXp') });
-    box.createDiv({ cls: 'vpp-line', text: res.line });
-    const notes = [this.t('plus.linkedNow', { n: c.linked + this.linkedHere })];
-    if (res.connectionsLeft !== null) {
-      notes.push(res.connectionsLeft > 0 ? this.t('plus.left', { n: res.connectionsLeft, stage: res.nextStage }) : this.t('plus.ready', { stage: res.nextStage }));
-    }
-    box.createDiv({ cls: 'vpp-why', text: notes.join(' · ') });
-    const row = new Setting(box).addButton((b) =>
-      b.setButtonText(this.t('plus.newCard')).onClick(async () => {
-        b.setDisabled(true);
-        const f = await this.plus.writeCard(c.path, o.path, reason);
-        row.settingEl.remove();
-        if (!f) {
-          box.createEl('p', { cls: 'vpp-result vpp-wrong', text: this.t('plus.cardFail') });
-          return;
-        }
-        const made = box.createEl('p', { cls: 'vpp-result vpp-right' });
-        made.createEl('a', { text: this.t('plus.cardMade', { title: f.basename }), href: '#' }).addEventListener('click', (e) => {
-          e.preventDefault();
-          this.app.workspace.openLinkText(f.path, '', true);
-        });
-      }),
-    );
-  }
-
-  // 왜 이어지는지 한 줄 (비우면 잇지 않는다). 이유를 적는 것이 이 복습의 알맹이고, 길들이기 문제로 다시 나온다
-  askReason(c, o, box, row) {
-    row.settingEl.remove();
-    const input = box.createEl('input', { type: 'text', cls: 'vpp-input', attr: { placeholder: this.t('plus.reason') } });
-    const go = async () => {
-      if (!input.value.trim()) {
-        input.addClass('vpp-need');
-        input.focus();
-        return;
-      }
-      input.disabled = true;
-      const reason = input.value.trim();
-      const countCard = !this.countedHere;
-      this.countedHere = true;
-      const res = await this.plus.connect(c.path, o.title, reason, countCard);
-      input.remove();
-      act.settingEl.remove();
-      if (res === null) {
-        if (countCard) this.countedHere = false;
-        box.createEl('p', { cls: 'vpp-result vpp-wrong', text: this.t('plus.connectFail') });
-        return;
-      }
-      this.links++;
-      this.linkedHere++;
-      this.xp += res.xp;
-      this.reasons.push({ from: c.title, to: o.title, reason });
-      if (this.cat) this.cat.act('right');
-      this.showResult(c, o, box, reason, res);
-    };
-    const act = new Setting(box).addButton((b) => b.setButtonText(this.t('plus.connect')).setCta().onClick(go));
-    // 중국어 입력기로 글자를 고르는 중(조합 중)에 누른 Enter 는 확인이 아니다
-    input.addEventListener('keydown', (e) => {
-      if (e.key !== 'Enter' || e.isComposing) return;
-      e.preventDefault();
-      go();
-    });
-    input.focus();
-  }
 }
 
 class TidyModal extends Modal {
@@ -11056,7 +11226,7 @@ class TidyModal extends Modal {
   }
 
   onOpen() {
-    this.modalEl.addClass('vpp-modal');
+    this.modalEl.addClass('vpp');
     this.titleEl.setText(this.t('plus.tidyTitle'));
     this.render();
   }
@@ -11093,7 +11263,7 @@ class TidyModal extends Modal {
   }
 }
 
-module.exports = { ReviewModal, TidyModal, drawCard };
+module.exports = { TidyModal, drawCard };
 
 };
 
@@ -11101,13 +11271,13 @@ __defs["plugin/plus"] = function (module, exports, require) {
 'use strict';
 /*
  * [Plus] 카드 잇기(옛 카드 다시 보기) · 링크 정리 · 원래 Vault Pet 기록 가져오기.
- * 로직은 core/connect.js · core/review.js · core/tidy.js, 화면은 plugin/plus-modals.js. 여기는 옵시디언 · 고양이(host)와 잇는 자리다.
+ * 로직은 core/connect.js · core/review.js · core/tidy.js, 화면은 plugin/connect-view.js (카드 잇기 판) · plugin/plus-modals.js (링크 정리). 여기는 옵시디언 · 고양이(host)와 잇는 자리다.
  * 노트를 고치는 건 applyTidy · connect, 새로 만드는 건 writeCard 뿐이고, 사용자가 버튼을 눌렀을 때만 부른다.
  */
 const obsidian = require('obsidian');
 const { TFile } = obsidian;
-const { schedule, syncDeck, renameInDeck, dueToday, dayNum, DAILY_CAP, REVIEW_XP } = require('../core/review');
-const { excerptOf, neighborsOf, candidates, neighborQuiz, reasonQuiz, linkLine, appendLink, newCard, freePath } = require('../core/connect');
+const { schedule, postpone, syncDeck, renameInDeck, dueToday, dayNum, DAILY_CAP, REVIEW_XP } = require('../core/review');
+const { excerptOf, neighborsOf, candidates, searchCards, neighborQuiz, reasonQuiz, linkLine, appendLink, newCard, freePath } = require('../core/connect');
 const { findMentions, applyLink } = require('../core/tidy');
 const { loadSafe } = require('./safedata');
 
@@ -11120,7 +11290,8 @@ const RECOUNT_MIN = 10;
 const NUDGE_IDLE_S = [20, 600];
 
 // correct = 이유를 적어 이은 카드 수 (한 번 볼 때 카드당 1) + 길들이기에서 맞힌 수 (진화 조건 '이은 카드'). paid = 이미 경험치를 준 연결
-const REVIEW_DEFAULT = { deck: {}, seeded: false, correct: 0, done: 0, today: { day: 0, n: 0 }, days: [], nudged: 0, due: 0, paid: {} };
+// muted = '카드가 아니다' 한 노트 { path: 언제 } (일기 · 템플릿처럼 이을 일이 없는 노트. 덱에는 남지만 내지 않는다)
+const REVIEW_DEFAULT = { deck: {}, seeded: false, correct: 0, done: 0, today: { day: 0, n: 0 }, days: [], nudged: 0, due: 0, paid: {}, muted: {} };
 const TIDY_DEFAULT = { done: 0, open: 0, paid: {}, nudged: 0 };
 
 class Plus {
@@ -11186,7 +11357,8 @@ class Plus {
   }
 
   rename(from, to) {
-    this.setReview({ deck: renameInDeck(this.review().deck, from, to) });
+    const r = this.review();
+    this.setReview({ deck: renameInDeck(r.deck, from, to), muted: renameInDeck(r.muted || {}, from, to) });
   }
 
   doneToday() {
@@ -11194,14 +11366,15 @@ class Plus {
     return t.day === dayNum() ? t.n : 0;
   }
 
-  // 오늘 다시 볼 카드: 글 · 지금 이어진 카드 수 · 이을 만한 카드. more(skip) 는 다른 후보를 다시 뽑는다
+  // 오늘 다시 볼 카드: 글 · 지금 이어진 카드 수 · 이을 만한 카드. more(skip) 는 다른 후보를 다시 뽑고, find(q, skip) 는 제목으로 찾는다
   async dueCards() {
     const notes = await this.syncDeck();
     const by = new Map(notes.map((n) => [n.path, n]));
     const nb = this.graph();
     // 첨부(그림 등)는 이어진 카드로 치지 않는다
     const degree = Object.fromEntries(Object.entries(nb).map(([p, set]) => [p, [...set].filter((x) => x.endsWith('.md')).length]));
-    const out = dueToday(this.review().deck, dayNum(), this.doneToday(), DAILY_CAP, degree)
+    const r = this.review();
+    const out = dueToday(r.deck, dayNum(), this.doneToday(), DAILY_CAP, degree, r.muted || {})
       .map((path) => by.get(path))
       .filter(Boolean)
       .map((note) => ({
@@ -11211,26 +11384,36 @@ class Plus {
         question: excerptOf(note.text),
         linked: degree[note.path] || 0,
         candidates: candidates(note, notes, nb),
-        more: (skip) => candidates(note, notes, nb, Math.random, 4, skip),
+        more: (skip) => candidates(note, notes, nb, Math.random, 5, skip),
+        find: (q, skip) => searchCards(note, notes, nb, q, 8, skip),
       }));
     this.setReview({ due: out.length });
     return out;
   }
 
-  // 이 카드(path) 끝에 target 으로 가는 링크 한 줄을 쓴다. 이유가 없으면 잇지 않는다. 같은 연결은 한 번만 경험치.
+  // 이 카드(path)에 targetPath 카드로 가는 링크 한 줄을 쓴다 (설정의 제목 아래, 없으면 끝에). 이유가 없으면 잇지 않는다. 같은 연결은 한 번만 경험치.
+  // 설정 connectBoth 면 상대 카드에도 이쪽으로 오는 줄을 쓴다 (이미 있으면 그대로)
   // countCard = 이번에 이 카드에서 처음 이은 것: '이은 카드' +1 (카드당 한 번 — 링크를 많이 이을수록 진화하는 게 아니다)
-  // → null (못 이음) 또는 { xp, line 쓴 줄, connectionsLeft 다음 단계까지 남은 '이은 카드' 수 (조건에 없으면 null), nextStage 다음 단계 이름 }
-  async connect(path, target, reason, countCard = false) {
+  // → null (못 이음) 또는 { xp, line 쓴 줄, back 상대에도 썼는지, connectionsLeft 다음 단계까지 남은 '이은 카드' 수 (조건에 없으면 null), nextStage 다음 단계 이름 }
+  async connect(path, targetPath, reason, countCard = false) {
     if (!String(reason || '').trim()) return null;
-    const f = this.plugin.app.vault.getAbstractFileByPath(path);
-    if (!(f instanceof TFile)) return null;
-    let ok = false;
-    await this.plugin.app.vault.process(f, (text) => {
-      const next = appendLink(text, target, reason);
-      ok = next !== null;
-      return ok ? next : text;
-    });
-    if (!ok) return null;
+    const { vault, metadataCache } = this.plugin.app;
+    const from = vault.getAbstractFileByPath(path);
+    const to = vault.getAbstractFileByPath(targetPath);
+    if (!(from instanceof TFile) || !(to instanceof TFile)) return null;
+    const heading = this.plugin.settings.get('connectHeading') || '';
+    const write = async (f, target) => {
+      let ok = false;
+      await vault.process(f, (text) => {
+        const next = appendLink(text, target, reason, heading);
+        ok = next !== null;
+        return ok ? next : text;
+      });
+      return ok;
+    };
+    const target = metadataCache.fileToLinktext(to, path);
+    if (!(await write(from, target))) return null;
+    const back = this.plugin.settings.get('connectBoth') !== false && (await write(to, metadataCache.fileToLinktext(from, targetPath)));
     const r = this.review();
     const key = `${path}\n${target}`;
     const xp = r.paid[key] ? 0 : CONNECT_XP;
@@ -11243,6 +11426,7 @@ class Plus {
     return {
       xp,
       line: linkLine(target, reason),
+      back,
       connectionsLeft: need ? Math.max(0, need - (g.have.correct || 0)) : null,
       nextStage: need ? this.host.stageName(g, true) : '',
     };
@@ -11284,6 +11468,19 @@ class Plus {
       due: Math.max(0, r.due - 1),
     });
     this.host.recomputeGrowth();
+  }
+
+  // 넘기기: 상자는 그대로 두고 내일 다시. 본 것으로 치지 않는다
+  skip(key) {
+    const r = this.review();
+    const today = dayNum();
+    this.setReview({ deck: { ...r.deck, [key]: postpone(r.deck[key] || { b: 0, due: today }, today) }, due: Math.max(0, r.due - 1) });
+  }
+
+  // 카드가 아니다: 다시 내지 않는다 (일기 · 템플릿 · 목록 같은 노트)
+  mute(key) {
+    const r = this.review();
+    this.setReview({ muted: { ...(r.muted || {}), [key]: Date.now() }, due: Math.max(0, r.due - 1) });
   }
 
   // 길들이기 문제 n 개: 내가 적은 이유로 먼저, 모자라면 이웃 문제로 (상자 · 오늘 할당량과 상관없이)
@@ -11717,6 +11914,8 @@ const DEFAULT_SETTINGS = {
   excludedProjects: [], // 경험치에서 뺄 폴더 (폴더 이름의 해시)
   showPet: true, // 화면에 고양이를 띄운다 (끄면 하우스에서만 본다)
   houseInSidebar: false, // 리본·상태 표시줄로 여는 하우스를 오른쪽 사이드바에 띄운다
+  connectHeading: '', // [Plus] 카드 잇기가 링크 줄을 넣을 제목 (예: 'Related'). 비우면 노트 끝에
+  connectBoth: true, // [Plus] 카드를 이을 때 상대 카드에도 이쪽으로 오는 줄을 쓴다
   position: null, // { x, v: 3 } 고양이 발밑의 가로 자리 (펫 무대 안 좌표)
 
   tugLevel: 'mid',
@@ -12201,7 +12400,7 @@ class TameModal extends Modal {
   }
 
   onOpen() {
-    this.modalEl.addClass('vpp-modal');
+    this.modalEl.addClass('vpp');
     this.modalEl.toggleClass('vpp-still', !!this.plugin.settings.get('lowPower'));
     this.titleEl.setText(this.t('tame.title'));
     this.renderFood();
@@ -25567,6 +25766,7 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
   if (!I) return;
   I.NEWS = [
     // [Plus] 포크 릴리스는 '<상류>-plus.N' 으로 넣는다. 글은 i18n-plus.js 에
+    { v: '2.12.0-plus.2', rows: [['connect1210', 'link', 'review']] },
     { v: '2.12.0-plus.1', rows: [['kasa1205', 'sparkle', 'shop'], ['dango1205', 'heart', 'cats'], ['vary1205', 'paw', 'wardrobe']] },
     { v: '2.12.0', rows: [['tasknotes212', 'check', null]] },
     { v: '2.11.0', rows: [['tail211', 'paw', 'tail']] },
@@ -25773,7 +25973,6 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'plus.reviewEmpty': '오늘 다시 볼 카드가 없어요. 내일 또 만나요!',
       'plus.reviewFrom': '{name#이/가} 옛 카드를 물어 왔어요. 어떤 카드와 이어질까요?',
       'plus.next': '다음',
-      'plus.open': '노트 열기',
       'plus.linked': '지금 {n}장과 이어져 있어요',
       'plus.why.mention': '글에서 서로를 언급해요',
       'plus.why.tag': '같은 태그 {via}',
@@ -25793,6 +25992,24 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'plus.connectFail': '노트가 방금 바뀌었거나 이미 이어져 있어요',
       'plus.reshuffle': '다른 카드 보기',
       'plus.noCands': '이을 만한 카드를 못 찾았어요',
+      'plus.search': '제목으로 카드 찾기…',
+      'plus.noMatch': '그런 제목의 카드가 없어요',
+      'plus.pick': '후보 카드를 하나 고르고, 왜 이어지는지 한 줄을 적어요',
+      'plus.picked': '「{title}」와 잇기：',
+      'plus.skip': '다음에',
+      'plus.skipDesc': '내일 다시 나와요. 본 것으로 치지 않아요',
+      'plus.notCard': '카드 아님',
+      'plus.notCardDesc': '이 노트는 다시 내지 않아요 (일기 · 템플릿처럼 이을 일이 없는 노트)',
+      'plus.again': '다시 불러오기',
+      'plus.close': '닫기',
+      'plus.why.search': '찾은 카드',
+      'plus.alsoBack': '상대 카드에도 한 줄 썼어요',
+      'plus.set': '카드 잇기',
+      'plus.setHeading': '링크를 쓸 제목',
+      'plus.setHeadingDesc': '예: Related. 비우면 노트 끝에 써요. 그 제목이 없는 노트에는 끝에 만들어요',
+      'plus.setBoth': '상대 카드에도 쓰기',
+      'plus.setBothDesc': '이을 때 상대 카드에도 이쪽으로 오는 링크 한 줄을 써요',
+      'wn.connect1210.t': '카드 잇기 판', 'wn.connect1210.d': '카드 잇기가 오른쪽 사이드바 판이 됐어요. 제목을 누르면 편집기에서 열리고 올리면 미리보기가 떠요. 제목으로 찾아 잇고, 다음에 · 카드 아님으로 넘기고, 설정한 제목 아래 양쪽 카드에 써요',
       'tame.ask': '이 카드와 이어진 카드는?',
       'tame.askReason': '내가 이 이유로 이은 카드는?',
       'plus.summary': '{total}장을 다시 보고 {links}줄을 이었어요 · +{xp} XP',
@@ -25882,7 +26099,6 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'plus.reviewEmpty': 'No cards to revisit today. See you tomorrow!',
       'plus.reviewFrom': '{name} brought back an old card. What does it connect to?',
       'plus.next': 'Next',
-      'plus.open': 'Open note',
       'plus.linked': 'Linked with {n} cards now',
       'plus.why.mention': 'One mentions the other',
       'plus.why.tag': 'Shared tag {via}',
@@ -25902,6 +26118,24 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'plus.connectFail': 'The note just changed or is already linked',
       'plus.reshuffle': 'Show other cards',
       'plus.noCands': 'No cards to suggest',
+      'plus.search': 'Find a card by title…',
+      'plus.noMatch': 'No card with that title',
+      'plus.pick': 'Pick a card below, then write one line on why they connect',
+      'plus.picked': 'Connect to “{title}”:',
+      'plus.skip': 'Later',
+      'plus.skipDesc': 'Comes back tomorrow. Does not count as visited',
+      'plus.notCard': 'Not a card',
+      'plus.notCardDesc': 'Never show this note again (daily notes, templates, anything with nothing to connect)',
+      'plus.again': 'Reload',
+      'plus.close': 'Close',
+      'plus.why.search': 'Found by title',
+      'plus.alsoBack': 'Also added a line to the other card',
+      'plus.set': 'Connect cards',
+      'plus.setHeading': 'Heading to write links under',
+      'plus.setHeadingDesc': 'For example Related. Leave empty to write at the end of the note. A note without that heading gets it at the end',
+      'plus.setBoth': 'Write to the other card too',
+      'plus.setBothDesc': 'When connecting, also add a line linking back in the other card',
+      'wn.connect1210.t': 'Connect cards panel', 'wn.connect1210.d': 'Connect cards is now a right-sidebar panel. Click a title to open it in the editor, hover for a preview. Find any card by title, press Later or Not a card to move on, and links go under your heading in both cards',
       'tame.ask': 'Which card is linked to this one?',
       'tame.askReason': 'Which card did you link for this reason?',
       'plus.summary': 'Revisited {total} · {links} new links · +{xp} XP',
@@ -25991,7 +26225,6 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'plus.reviewEmpty': '今天沒有要拜訪的卡片，明天再來！',
       'plus.reviewFrom': '{name}叼來一張舊卡片。它能跟哪張卡連起來？',
       'plus.next': '下一張',
-      'plus.open': '開啟筆記',
       'plus.linked': '目前連著 {n} 張卡',
       'plus.why.mention': '內文提到了對方',
       'plus.why.tag': '共同標籤 {via}',
@@ -26011,6 +26244,24 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'plus.connectFail': '筆記剛被改過，或已經連結了',
       'plus.reshuffle': '換一批',
       'plus.noCands': '找不到可以推薦的卡片',
+      'plus.search': '用標題找卡片…',
+      'plus.noMatch': '沒有這個標題的卡片',
+      'plus.pick': '先點一張下面的卡，再寫一句為什麼相關',
+      'plus.picked': '連到「{title}」：',
+      'plus.skip': '下次再看',
+      'plus.skipDesc': '明天再出現，不算拜訪過',
+      'plus.notCard': '不是卡片',
+      'plus.notCardDesc': '這篇以後不再出現（日記、模板這類沒什麼好連的筆記）',
+      'plus.again': '重新載入',
+      'plus.close': '關閉',
+      'plus.why.search': '搜尋到的卡',
+      'plus.alsoBack': '對方卡片也加了一行',
+      'plus.set': '串連卡片',
+      'plus.setHeading': '連結要寫在哪個標題下',
+      'plus.setHeadingDesc': '例如 Related。留空就寫在筆記最後。沒有這個標題的筆記會在最後新增一個',
+      'plus.setBoth': '也寫到對方卡片',
+      'plus.setBothDesc': '串連時，在對方卡片也加一行連回來的連結',
+      'wn.connect1210.t': '串連卡片面板', 'wn.connect1210.d': '串連卡片改成右側邊欄的面板。點標題就在編輯器打開，滑過會有預覽。可以用標題找任何一張卡來連，「下次再看」「不是卡片」直接跳過，連結寫在你設定的標題下、兩張卡都有',
       'tame.ask': '哪一張卡跟它連在一起？',
       'tame.askReason': '你用這個理由連到了哪一張卡？',
       'plus.summary': '拜訪 {total} 張 · 牽了 {links} 條線 · +{xp} XP',
@@ -26100,7 +26351,6 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'plus.reviewEmpty': 'Сегодня пересматривать нечего. До завтра!',
       'plus.reviewFrom': '{name} принесла старую карточку. С чем она связана?',
       'plus.next': 'Дальше',
-      'plus.open': 'Открыть заметку',
       'plus.linked': 'Связана с карточками: {n}',
       'plus.why.mention': 'Одна упоминает другую',
       'plus.why.tag': 'Общий тег {via}',
@@ -26120,6 +26370,24 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'plus.connectFail': 'Заметка только что изменилась или уже связана',
       'plus.reshuffle': 'Показать другие карточки',
       'plus.noCands': 'Нечего предложить',
+      'plus.search': 'Найти карточку по названию…',
+      'plus.noMatch': 'Карточки с таким названием нет',
+      'plus.pick': 'Выбери карточку ниже и напиши одной строкой, как они связаны',
+      'plus.picked': 'Связать с «{title}»:',
+      'plus.skip': 'Позже',
+      'plus.skipDesc': 'Вернётся завтра. Не считается просмотренной',
+      'plus.notCard': 'Не карточка',
+      'plus.notCardDesc': 'Больше не показывать эту заметку (дневник, шаблоны — всё, что не с чем связывать)',
+      'plus.again': 'Обновить',
+      'plus.close': 'Закрыть',
+      'plus.why.search': 'Найдена по названию',
+      'plus.alsoBack': 'В другую карточку тоже добавлена строка',
+      'plus.set': 'Связывание карточек',
+      'plus.setHeading': 'Заголовок для ссылок',
+      'plus.setHeadingDesc': 'Например Related. Пусто — писать в конец заметки. Если заголовка нет, он появится в конце',
+      'plus.setBoth': 'Писать и в другую карточку',
+      'plus.setBothDesc': 'При связывании добавлять обратную ссылку и в другую карточку',
+      'wn.connect1210.t': 'Панель связывания', 'wn.connect1210.d': 'Связывание карточек теперь панель в правой боковой. Клик по названию открывает заметку в редакторе, наведение — предпросмотр. Ищи любую карточку по названию, жми «Позже» или «Не карточка», а ссылки пишутся под твоим заголовком в обе карточки',
       'tame.ask': 'Какая карточка связана с этой?',
       'tame.askReason': 'Какую карточку ты связал по этой причине?',
       'plus.summary': 'Пересмотрено: {total} · новых ссылок: {links} · +{xp} XP',
@@ -42922,6 +43190,7 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
   if (!I) return;
   I.NEWS = [
     // [Plus] 포크 릴리스는 '<상류>-plus.N' 으로 넣는다. 글은 i18n-plus.js 에
+    { v: '2.12.0-plus.2', rows: [['connect1210', 'link', 'review']] },
     { v: '2.12.0-plus.1', rows: [['kasa1205', 'sparkle', 'shop'], ['dango1205', 'heart', 'cats'], ['vary1205', 'paw', 'wardrobe']] },
     { v: '2.12.0', rows: [['tasknotes212', 'check', null]] },
     { v: '2.11.0', rows: [['tail211', 'paw', 'tail']] },
@@ -43129,7 +43398,6 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'plus.reviewEmpty': '오늘 다시 볼 카드가 없어요. 내일 또 만나요!',
       'plus.reviewFrom': '{name#이/가} 옛 카드를 물어 왔어요. 어떤 카드와 이어질까요?',
       'plus.next': '다음',
-      'plus.open': '노트 열기',
       'plus.linked': '지금 {n}장과 이어져 있어요',
       'plus.why.mention': '글에서 서로를 언급해요',
       'plus.why.tag': '같은 태그 {via}',
@@ -43149,6 +43417,24 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'plus.connectFail': '노트가 방금 바뀌었거나 이미 이어져 있어요',
       'plus.reshuffle': '다른 카드 보기',
       'plus.noCands': '이을 만한 카드를 못 찾았어요',
+      'plus.search': '제목으로 카드 찾기…',
+      'plus.noMatch': '그런 제목의 카드가 없어요',
+      'plus.pick': '후보 카드를 하나 고르고, 왜 이어지는지 한 줄을 적어요',
+      'plus.picked': '「{title}」와 잇기：',
+      'plus.skip': '다음에',
+      'plus.skipDesc': '내일 다시 나와요. 본 것으로 치지 않아요',
+      'plus.notCard': '카드 아님',
+      'plus.notCardDesc': '이 노트는 다시 내지 않아요 (일기 · 템플릿처럼 이을 일이 없는 노트)',
+      'plus.again': '다시 불러오기',
+      'plus.close': '닫기',
+      'plus.why.search': '찾은 카드',
+      'plus.alsoBack': '상대 카드에도 한 줄 썼어요',
+      'plus.set': '카드 잇기',
+      'plus.setHeading': '링크를 쓸 제목',
+      'plus.setHeadingDesc': '예: Related. 비우면 노트 끝에 써요. 그 제목이 없는 노트에는 끝에 만들어요',
+      'plus.setBoth': '상대 카드에도 쓰기',
+      'plus.setBothDesc': '이을 때 상대 카드에도 이쪽으로 오는 링크 한 줄을 써요',
+      'wn.connect1210.t': '카드 잇기 판', 'wn.connect1210.d': '카드 잇기가 오른쪽 사이드바 판이 됐어요. 제목을 누르면 편집기에서 열리고 올리면 미리보기가 떠요. 제목으로 찾아 잇고, 다음에 · 카드 아님으로 넘기고, 설정한 제목 아래 양쪽 카드에 써요',
       'tame.ask': '이 카드와 이어진 카드는?',
       'tame.askReason': '내가 이 이유로 이은 카드는?',
       'plus.summary': '{total}장을 다시 보고 {links}줄을 이었어요 · +{xp} XP',
@@ -43238,7 +43524,6 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'plus.reviewEmpty': 'No cards to revisit today. See you tomorrow!',
       'plus.reviewFrom': '{name} brought back an old card. What does it connect to?',
       'plus.next': 'Next',
-      'plus.open': 'Open note',
       'plus.linked': 'Linked with {n} cards now',
       'plus.why.mention': 'One mentions the other',
       'plus.why.tag': 'Shared tag {via}',
@@ -43258,6 +43543,24 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'plus.connectFail': 'The note just changed or is already linked',
       'plus.reshuffle': 'Show other cards',
       'plus.noCands': 'No cards to suggest',
+      'plus.search': 'Find a card by title…',
+      'plus.noMatch': 'No card with that title',
+      'plus.pick': 'Pick a card below, then write one line on why they connect',
+      'plus.picked': 'Connect to “{title}”:',
+      'plus.skip': 'Later',
+      'plus.skipDesc': 'Comes back tomorrow. Does not count as visited',
+      'plus.notCard': 'Not a card',
+      'plus.notCardDesc': 'Never show this note again (daily notes, templates, anything with nothing to connect)',
+      'plus.again': 'Reload',
+      'plus.close': 'Close',
+      'plus.why.search': 'Found by title',
+      'plus.alsoBack': 'Also added a line to the other card',
+      'plus.set': 'Connect cards',
+      'plus.setHeading': 'Heading to write links under',
+      'plus.setHeadingDesc': 'For example Related. Leave empty to write at the end of the note. A note without that heading gets it at the end',
+      'plus.setBoth': 'Write to the other card too',
+      'plus.setBothDesc': 'When connecting, also add a line linking back in the other card',
+      'wn.connect1210.t': 'Connect cards panel', 'wn.connect1210.d': 'Connect cards is now a right-sidebar panel. Click a title to open it in the editor, hover for a preview. Find any card by title, press Later or Not a card to move on, and links go under your heading in both cards',
       'tame.ask': 'Which card is linked to this one?',
       'tame.askReason': 'Which card did you link for this reason?',
       'plus.summary': 'Revisited {total} · {links} new links · +{xp} XP',
@@ -43347,7 +43650,6 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'plus.reviewEmpty': '今天沒有要拜訪的卡片，明天再來！',
       'plus.reviewFrom': '{name}叼來一張舊卡片。它能跟哪張卡連起來？',
       'plus.next': '下一張',
-      'plus.open': '開啟筆記',
       'plus.linked': '目前連著 {n} 張卡',
       'plus.why.mention': '內文提到了對方',
       'plus.why.tag': '共同標籤 {via}',
@@ -43367,6 +43669,24 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'plus.connectFail': '筆記剛被改過，或已經連結了',
       'plus.reshuffle': '換一批',
       'plus.noCands': '找不到可以推薦的卡片',
+      'plus.search': '用標題找卡片…',
+      'plus.noMatch': '沒有這個標題的卡片',
+      'plus.pick': '先點一張下面的卡，再寫一句為什麼相關',
+      'plus.picked': '連到「{title}」：',
+      'plus.skip': '下次再看',
+      'plus.skipDesc': '明天再出現，不算拜訪過',
+      'plus.notCard': '不是卡片',
+      'plus.notCardDesc': '這篇以後不再出現（日記、模板這類沒什麼好連的筆記）',
+      'plus.again': '重新載入',
+      'plus.close': '關閉',
+      'plus.why.search': '搜尋到的卡',
+      'plus.alsoBack': '對方卡片也加了一行',
+      'plus.set': '串連卡片',
+      'plus.setHeading': '連結要寫在哪個標題下',
+      'plus.setHeadingDesc': '例如 Related。留空就寫在筆記最後。沒有這個標題的筆記會在最後新增一個',
+      'plus.setBoth': '也寫到對方卡片',
+      'plus.setBothDesc': '串連時，在對方卡片也加一行連回來的連結',
+      'wn.connect1210.t': '串連卡片面板', 'wn.connect1210.d': '串連卡片改成右側邊欄的面板。點標題就在編輯器打開，滑過會有預覽。可以用標題找任何一張卡來連，「下次再看」「不是卡片」直接跳過，連結寫在你設定的標題下、兩張卡都有',
       'tame.ask': '哪一張卡跟它連在一起？',
       'tame.askReason': '你用這個理由連到了哪一張卡？',
       'plus.summary': '拜訪 {total} 張 · 牽了 {links} 條線 · +{xp} XP',
@@ -43456,7 +43776,6 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'plus.reviewEmpty': 'Сегодня пересматривать нечего. До завтра!',
       'plus.reviewFrom': '{name} принесла старую карточку. С чем она связана?',
       'plus.next': 'Дальше',
-      'plus.open': 'Открыть заметку',
       'plus.linked': 'Связана с карточками: {n}',
       'plus.why.mention': 'Одна упоминает другую',
       'plus.why.tag': 'Общий тег {via}',
@@ -43476,6 +43795,24 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'plus.connectFail': 'Заметка только что изменилась или уже связана',
       'plus.reshuffle': 'Показать другие карточки',
       'plus.noCands': 'Нечего предложить',
+      'plus.search': 'Найти карточку по названию…',
+      'plus.noMatch': 'Карточки с таким названием нет',
+      'plus.pick': 'Выбери карточку ниже и напиши одной строкой, как они связаны',
+      'plus.picked': 'Связать с «{title}»:',
+      'plus.skip': 'Позже',
+      'plus.skipDesc': 'Вернётся завтра. Не считается просмотренной',
+      'plus.notCard': 'Не карточка',
+      'plus.notCardDesc': 'Больше не показывать эту заметку (дневник, шаблоны — всё, что не с чем связывать)',
+      'plus.again': 'Обновить',
+      'plus.close': 'Закрыть',
+      'plus.why.search': 'Найдена по названию',
+      'plus.alsoBack': 'В другую карточку тоже добавлена строка',
+      'plus.set': 'Связывание карточек',
+      'plus.setHeading': 'Заголовок для ссылок',
+      'plus.setHeadingDesc': 'Например Related. Пусто — писать в конец заметки. Если заголовка нет, он появится в конце',
+      'plus.setBoth': 'Писать и в другую карточку',
+      'plus.setBothDesc': 'При связывании добавлять обратную ссылку и в другую карточку',
+      'wn.connect1210.t': 'Панель связывания', 'wn.connect1210.d': 'Связывание карточек теперь панель в правой боковой. Клик по названию открывает заметку в редакторе, наведение — предпросмотр. Ищи любую карточку по названию, жми «Позже» или «Не карточка», а ссылки пишутся под твоим заголовком в обе карточки',
       'tame.ask': 'Какая карточка связана с этой?',
       'tame.askReason': 'Какую карточку ты связал по этой причине?',
       'plus.summary': 'Пересмотрено: {total} · новых ссылок: {links} · +{xp} XP',

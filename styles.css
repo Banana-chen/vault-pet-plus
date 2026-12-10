@@ -87,41 +87,41 @@ iframe.kitcommit-frame:not(#kitcommit-none) {
   height: 20px;
 }
 
-/* [Plus] 복습 · 링크 정리 창 (plugin/plus-modals.js) */
-.vpp-modal .vpp-question {
+/* [Plus] 카드 잇기 판 (plugin/connect-view.js) · 링크 정리 · 길들이기 창 (plugin/plus-modals.js · tame-modal.js). 공통 고리는 .vpp */
+.vpp .vpp-question {
   white-space: pre-wrap;
   padding: var(--size-4-3);
   border-radius: var(--radius-m);
   background: var(--background-secondary);
   line-height: 1.6;
 }
-.vpp-modal .vpp-title {
+.vpp .vpp-title {
   margin-bottom: var(--size-4-2);
   font-size: var(--font-ui-large);
   font-weight: 600;
 }
-.vpp-modal .vpp-title .vpp-bite {
+.vpp .vpp-title .vpp-bite {
   min-width: 6em;
 }
 .vpp-kit {
   display: none;
 }
-.vpp-modal .vpp-stage {
+.vpp .vpp-stage {
   display: flex;
   align-items: flex-end;
   gap: var(--size-4-2);
 }
-.vpp-modal .vpp-stage p {
+.vpp .vpp-stage p {
   margin: 0 0 var(--size-4-2);
 }
-.vpp-modal .vpp-cat {
+.vpp .vpp-cat {
   width: 96px;
   height: 96px;
   flex: none;
   image-rendering: pixelated;
 }
 /* 고양이가 베어 문 자리: 오른쪽 위에 이빨 자국 두 개, 부스러기가 떨어진다 */
-.vpp-modal .vpp-bite {
+.vpp .vpp-bite {
   position: relative;
   display: inline-block;
   min-width: 2.6em;
@@ -134,7 +134,7 @@ iframe.kitcommit-frame:not(#kitcommit-none) {
   mask-composite: intersect;
   animation: vpp-chomp 0.45s steps(3) both;
 }
-.vpp-modal .vpp-bite::after {
+.vpp .vpp-bite::after {
   content: '';
   position: absolute;
   right: 0.3em;
@@ -147,23 +147,23 @@ iframe.kitcommit-frame:not(#kitcommit-none) {
   animation-delay: inherit;
 }
 /* 답을 보여 줄 때: 먹은 글자를 제자리에 뱉어 놓는다 */
-.vpp-modal .vpp-bite.vpp-spit,
-.vpp-modal .vpp-bite.vpp-reveal {
+.vpp .vpp-bite.vpp-spit,
+.vpp .vpp-bite.vpp-reveal {
   min-width: 0;
   padding: 0 0.15em;
   mask: none;
   animation: vpp-spit 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) both;
 }
-.vpp-modal .vpp-bite.vpp-spit {
+.vpp .vpp-bite.vpp-spit {
   color: var(--text-on-accent);
   background: var(--color-green);
 }
-.vpp-modal .vpp-bite.vpp-reveal {
+.vpp .vpp-bite.vpp-reveal {
   color: var(--text-normal);
   background: rgba(var(--color-red-rgb), 0.18);
 }
-.vpp-modal .vpp-bite.vpp-spit::after,
-.vpp-modal .vpp-bite.vpp-reveal::after {
+.vpp .vpp-bite.vpp-spit::after,
+.vpp .vpp-bite.vpp-reveal::after {
   display: none;
 }
 @keyframes vpp-chomp {
@@ -189,32 +189,32 @@ iframe.kitcommit-frame:not(#kitcommit-none) {
   }
 }
 /* 움직임 줄이기 · 저전력(.vpp-still): 빈칸은 바로 베어 문 모양, 부스러기는 안 보이게 */
-.vpp-modal.vpp-still .vpp-bite,
-.vpp-modal.vpp-still .vpp-bite.vpp-spit,
-.vpp-modal.vpp-still .vpp-bite.vpp-reveal {
+.vpp.vpp-still .vpp-bite,
+.vpp.vpp-still .vpp-bite.vpp-spit,
+.vpp.vpp-still .vpp-bite.vpp-reveal {
   animation: none;
 }
-.vpp-modal.vpp-still .vpp-bite::after {
+.vpp.vpp-still .vpp-bite::after {
   display: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .vpp-modal .vpp-bite,
-  .vpp-modal .vpp-bite.vpp-spit,
-  .vpp-modal .vpp-bite.vpp-reveal {
+  .vpp .vpp-bite,
+  .vpp .vpp-bite.vpp-spit,
+  .vpp .vpp-bite.vpp-reveal {
     animation: none;
   }
-  .vpp-modal .vpp-bite::after {
+  .vpp .vpp-bite::after {
     display: none;
   }
 }
-.vpp-modal .vpp-hint {
+.vpp .vpp-hint {
   color: var(--text-accent);
   min-height: 1.5em;
 }
-.vpp-modal .vpp-input {
+.vpp .vpp-input {
   width: 100%;
 }
-.vpp-modal .vpp-line {
+.vpp .vpp-line {
   font-family: var(--font-monospace);
   font-size: var(--font-ui-smaller);
   padding: 4px 8px;
@@ -222,43 +222,43 @@ iframe.kitcommit-frame:not(#kitcommit-none) {
   background: var(--background-secondary);
   word-break: break-word;
 }
-.vpp-modal .vpp-reasons li {
+.vpp .vpp-reasons li {
   margin: 2px 0;
 }
-.vpp-modal .vpp-input.vpp-need {
+.vpp .vpp-input.vpp-need {
   border-color: var(--color-red);
 }
-.vpp-modal .vpp-result {
+.vpp .vpp-result {
   font-weight: 600;
 }
-.vpp-modal .vpp-right {
+.vpp .vpp-right {
   color: var(--color-green);
 }
-.vpp-modal .vpp-wrong {
+.vpp .vpp-wrong {
   color: var(--color-red);
 }
-.vpp-modal .vpp-title:not(:has(.vpp-bite)) {
+.vpp .vpp-title:not(:has(.vpp-bite)) {
   font-weight: 700;
 }
-.vpp-modal .vpp-why {
+.vpp .vpp-why {
   color: var(--text-muted);
   font-size: var(--font-smaller);
 }
-.vpp-modal .vpp-excerpt {
+.vpp .vpp-excerpt {
   font-size: var(--font-smaller);
   margin-top: var(--size-4-1);
 }
-.vpp-modal .vpp-cand {
+.vpp .vpp-cand {
   padding: var(--size-4-2);
   border: 1px solid var(--background-modifier-border);
   border-radius: var(--radius-s);
   margin-bottom: var(--size-4-2);
 }
-.vpp-modal .vpp-cand .setting-item {
+.vpp .vpp-cand .setting-item {
   padding: var(--size-4-1) 0 0;
   border: 0;
 }
-.vpp-modal .vpp-opts button {
+.vpp .vpp-opts button {
   display: block;
   width: 100%;
   height: auto;
@@ -267,24 +267,67 @@ iframe.kitcommit-frame:not(#kitcommit-none) {
   margin: var(--size-4-1) 0;
   padding: var(--size-4-2);
 }
-.vpp-modal .vpp-opts button.vpp-answer {
+.vpp .vpp-opts button.vpp-answer {
   border: 1px solid var(--color-green);
 }
-.vpp-modal .vpp-tidy {
+.vpp .vpp-tidy {
   margin-bottom: var(--size-4-4);
 }
-.vpp-modal .vpp-diff {
+.vpp .vpp-diff {
   font-family: var(--font-monospace);
   font-size: var(--font-smaller);
   white-space: pre-wrap;
   padding: var(--size-4-1) var(--size-4-2);
   border-radius: var(--radius-s);
 }
-.vpp-modal .vpp-before {
+.vpp .vpp-before {
   background: rgba(var(--color-red-rgb), 0.1);
 }
-.vpp-modal .vpp-after {
+.vpp .vpp-after {
   background: rgba(var(--color-green-rgb), 0.1);
+}
+
+/* [Plus] 카드 잇기 판 (오른쪽 사이드바) */
+.vpp-view {
+  padding: var(--size-4-3);
+}
+.vpp-view h4 {
+  margin: 0 0 var(--size-4-2);
+}
+.vpp .vpp-link {
+  cursor: pointer;
+}
+.vpp-view .vpp-cand {
+  cursor: pointer;
+}
+.vpp-view .vpp-cand.vpp-pick {
+  border-color: var(--interactive-accent);
+  box-shadow: inset 0 0 0 1px var(--interactive-accent);
+}
+.vpp-view .vpp-cand.vpp-done {
+  cursor: default;
+  background: var(--background-secondary);
+}
+.vpp-view .vpp-foot {
+  position: sticky;
+  bottom: 0;
+  padding-top: var(--size-4-2);
+  background: var(--background-primary);
+  border-top: 1px solid var(--background-modifier-border);
+}
+.vpp-view .vpp-foot .setting-item {
+  border: 0;
+  padding: var(--size-4-1) 0;
+}
+.vpp-view .vpp-foot .setting-item-control {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+.vpp-view .vpp-why.vpp-need {
+  color: var(--color-red);
+}
+.vpp-view input.vpp-input {
+  margin: var(--size-4-1) 0;
 }
 
 /* 오늘의 목표 막대 · 집중 남은 시간 (상태 표시줄, 1.5.0) */
