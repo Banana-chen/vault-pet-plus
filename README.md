@@ -2,7 +2,7 @@
 
 **A pixel cat that lives at the bottom of your vault, helps you build good note habits and grows every time you write.**
 
-> A personal fork of [Vault Pet](https://github.com/elliott-json-park/obsidian-vault-pet) by Elliott Park. It keeps everything Vault Pet does and adds **Connect cards** (revisit an old card and link it to another, with a reason), **Tidy links**, and more cats to meet, tame and evolve. See [What Plus adds](#what-plus-adds). The rest of this README describes the original plugin, with notes where Plus differs (installation, commands, privacy).
+> A personal fork of [Vault Pet](https://github.com/elliott-json-park/obsidian-vault-pet) by Elliott Park. It keeps everything Vault Pet does and adds **Connect cards** (a sidebar panel to revisit an old card and link it to another, with a reason), **Tidy links**, and more cats to meet, tame and evolve. See [What Plus adds](#what-plus-adds). The rest of this README describes the original plugin, with notes where Plus differs (installation, commands, privacy).
 
 ![A big pixel cat typing on a tiny laptop next to the headline "Write a little. Watch your cat grow.", with a daily word goal, focus sessions, finished tasks and 320 costumes listed beside it, and Mochi's status bar showing 231 of 300 words.](docs/listing/1-hero.png)
 
@@ -16,12 +16,13 @@ Plus treats every note as a card in a Zettelkasten (a slip box of linked notes).
 
 ### Connect cards
 
-Open **Connect cards** from the command palette, the status bar menu or your cat's right-click menu. Your cat also reminds you once a day when old cards are waiting.
+Open **Connect cards** from the command palette, the status bar menu or your cat's right-click menu. It opens as a panel in the right sidebar, so your notes stay in the editor. Your cat also reminds you once a day when old cards are waiting.
 
-- Your cat brings back an old card with a few cards it might connect to: some related, some drawn at random. **Show other cards** draws a new set.
-- To connect, write **one line on why** they're related. The reason is required, because it's the part worth having. Plus adds `- [[Other card]]：your reason` to the end of the note.
+- Your cat brings back an old card with a few cards it might connect to: the ones that mention each other, share tags or share the most neighbors come first, plus one drawn at random. **Show other cards** draws a new set, and the search box finds any card by title when the suggestions miss.
+- Click a title to open that note in the editor (Ctrl+click for a new tab); hover for Obsidian's page preview. Read as much as you need before deciding.
+- To connect, pick a card and write **one line on why** they're related. The reason is required, because it's the part worth having. Plus adds `- [[Other card]]：your reason` to the card, and by default a line back in the other card too. In settings you can name a heading (say `Related`) to keep these lines under, and turn the second line off.
 - After you connect, you see the line that was added, how many cards it's linked with now, and how close your cat is to its next form. **Write as a new card** turns your reason into a new note in the same folder, linked to both cards, so the connection becomes an idea of its own. At the end you get a list of the reasons you wrote.
-- There's no right or wrong. Linked or not, the card comes back a few days later, and cards with the fewest links come up first.
+- There's no right or wrong. **Next** sends the card to its next box so it comes back in a few days; **Later** brings it back tomorrow without counting; **Not a card** retires a note that has nothing to connect (daily notes, templates). Cards with the fewest links come up first.
 
 ### Tidy links
 
@@ -218,7 +219,7 @@ Vault Pet has no telemetry, so the only way to know what you like, what's broken
 ## Privacy
 
 - Notes are **read** to count your writing. Their contents are never stored or sent anywhere, and the plugin makes no network requests. Plus shows a card's title and the start of its first paragraph inside its own **Connect cards** and taming windows.
-- Plus writes to your notes only when you press **Connect** (it adds one link line at the end, see [Connect cards](#connect-cards)), **Write as a new card** (it creates one new note next to the card) or **Make it a link** in Tidy links (that one mention becomes a link). Nothing else creates or edits your notes.
+- Plus writes to your notes only when you press **Connect** (it adds one link line to the card, and one back in the other card unless you turn that off, see [Connect cards](#connect-cards)), **Write as a new card** (it creates one new note next to the card) or **Make it a link** in Tidy links (that one mention becomes a link). Nothing else creates or edits your notes.
 - Vault Pet never stores file and folder paths as-is: each part of a path is replaced by a short hash. **Plus is different:** its review schedule (which card is due when) and its record of links that already earned XP keep note paths and titles as they are, so with Plus your data file does show the names of your notes.
 - What is saved: for each note, its longest-ever character and link counts and a few feature counts (kept for a while after you delete a note, so restoring it doesn't count twice); hourly writing totals per top-level folder; your cat; and with Plus, the review schedule, the links that earned XP and your cats. All of it lives in `.obsidian/plugins/vault-pet-plus/data.json`.
 - A PNG is only created in your vault when you press **Save image** on the show-off card.
@@ -230,7 +231,7 @@ Vault Pet has no telemetry, so the only way to know what you like, what's broken
 | **List of notes in your vault** | To remember how long each note already is, so writing you did before installing never counts, and to catch up on notes changed while Obsidian was closed | Once on first run, then only notes whose modified time changed. Folders you untick in the settings are skipped |
 | **Reading notes** | To count new characters, links, tags, tasks, headings, embeds, callouts and properties. Plus also reads them to find due cards, link suggestions and taming questions | Vault Pet: only when a note changes. Plus: all notes every 10 minutes, and when you open **Connect cards**, **Tidy links** or **A stranger cat**. Contents are never stored |
 | **Links between notes, recent notes, open panes** | For the Home note map, the orphan-note quest, recent notes and pane-opening quests and badges, using what Obsidian already knows (its link index, recently opened files, which pane is active) | While Obsidian runs. Only counts are saved, plus short hashes of notes already counted as linked |
-| **Writing to notes (Plus)** | **Connect** adds a `- [[link]]：reason` line to the end of the card; **Write as a new card** creates a note in the card's folder with your reason and links to both cards; **Make it a link** turns one plain mention into a link | Only when you press one of them, one note at a time. Plus never deletes notes |
+| **Writing to notes (Plus)** | **Connect** adds a `- [[link]]：reason` line to the card (under the heading you chose, or at the end) and, unless turned off, one back in the other card; **Write as a new card** creates a note in the card's folder with your reason and links to both cards; **Make it a link** turns one plain mention into a link | Only when you press one of them, one note at a time. Plus never deletes notes |
 | **Music files in your LP folder** | The Home LP player lists the audio files (mp3, m4a, wav, ogg, flac, webm, 3gp) in one folder of your vault and plays them through Obsidian's own file addresses. It also reads each file's header once to learn its length. **Add music files** copies the files you pick into that folder | Only after you buy the LP Player. The list is read when the Home opens and is never saved. Saved in the plugin data: the folder name, volume, repeat mode, the order of your records and songs (by folder and file name), each record's color and pattern, the last record played, and song lengths (keyed by a short hash of the path). Nothing is uploaded and nothing outside the vault is read |
 | **Opening notes and the graph view** | Clicking a note on the Home, or the Local graph and Graph view buttons | Only when you click. It opens existing notes and Obsidian's own graph commands; it never creates notes |
 | **Clipboard (write)** | The **Copy image** and **Copy caption** buttons on the show-off card | Only when you press one of them |

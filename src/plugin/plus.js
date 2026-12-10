@@ -1,13 +1,13 @@
 'use strict';
 /*
  * [Plus] 카드 잇기(옛 카드 다시 보기) · 링크 정리 · 원래 Vault Pet 기록 가져오기.
- * 로직은 core/connect.js · core/review.js · core/tidy.js, 화면은 plugin/plus-modals.js. 여기는 옵시디언 · 고양이(host)와 잇는 자리다.
+ * 로직은 core/connect.js · core/review.js · core/tidy.js, 화면은 plugin/connect-view.js (카드 잇기 판) · plugin/plus-modals.js (링크 정리). 여기는 옵시디언 · 고양이(host)와 잇는 자리다.
  * 노트를 고치는 건 applyTidy · connect, 새로 만드는 건 writeCard 뿐이고, 사용자가 버튼을 눌렀을 때만 부른다.
  */
 const obsidian = require('obsidian');
 const { TFile } = obsidian;
-const { schedule, syncDeck, renameInDeck, dueToday, dayNum, DAILY_CAP, REVIEW_XP } = require('../core/review');
-const { excerptOf, neighborsOf, candidates, neighborQuiz, reasonQuiz, linkLine, appendLink, newCard, freePath } = require('../core/connect');
+const { schedule, postpone, syncDeck, renameInDeck, dueToday, dayNum, DAILY_CAP, REVIEW_XP } = require('../core/review');
+const { excerptOf, neighborsOf, candidates, searchCards, neighborQuiz, reasonQuiz, linkLine, appendLink, newCard, freePath } = require('../core/connect');
 const { findMentions, applyLink } = require('../core/tidy');
 const { loadSafe } = require('./safedata');
 
@@ -20,7 +20,8 @@ const RECOUNT_MIN = 10;
 const NUDGE_IDLE_S = [20, 600];
 
 // correct = 이유를 적어 이은 카드 수 (한 번 볼 때 카드당 1) + 길들이기에서 맞힌 수 (진화 조건 '이은 카드'). paid = 이미 경험치를 준 연결
-const REVIEW_DEFAULT = { deck: {}, seeded: false, correct: 0, done: 0, today: { day: 0, n: 0 }, days: [], nudged: 0, due: 0, paid: {} };
+// muted = '카드가 아니다' 한 노트 { path: 언제 } (일기 · 템플릿처럼 이을 일이 없는 노트. 덱에는 남지만 내지 않는다)
+const REVIEW_DEFAULT = { deck: {}, seeded: false, correct: 0, done: 0, today: { day: 0, n: 0 }, days: [], nudged: 0, due: 0, paid: {}, muted: {} };
 const TIDY_DEFAULT = { done: 0, open: 0, paid: {}, nudged: 0 };
 
 class Plus {
@@ -86,7 +87,8 @@ class Plus {
   }
 
   rename(from, to) {
-    this.setReview({ deck: renameInDeck(this.review().deck, from, to) });
+    const r = this.review();
+    this.setReview({ deck: renameInDeck(r.deck, from, to), muted: renameInDeck(r.muted || {}, from, to) });
   }
 
   doneToday() {
@@ -94,14 +96,15 @@ class Plus {
     return t.day === dayNum() ? t.n : 0;
   }
 
-  // 오늘 다시 볼 카드: 글 · 지금 이어진 카드 수 · 이을 만한 카드. more(skip) 는 다른 후보를 다시 뽑는다
+  // 오늘 다시 볼 카드: 글 · 지금 이어진 카드 수 · 이을 만한 카드. more(skip) 는 다른 후보를 다시 뽑고, find(q, skip) 는 제목으로 찾는다
   async dueCards() {
     const notes = await this.syncDeck();
     const by = new Map(notes.map((n) => [n.path, n]));
     const nb = this.graph();
     // 첨부(그림 등)는 이어진 카드로 치지 않는다
     const degree = Object.fromEntries(Object.entries(nb).map(([p, set]) => [p, [...set].filter((x) => x.endsWith('.md')).length]));
-    const out = dueToday(this.review().deck, dayNum(), this.doneToday(), DAILY_CAP, degree)
+    const r = this.review();
+    const out = dueToday(r.deck, dayNum(), this.doneToday(), DAILY_CAP, degree, r.muted || {})
       .map((path) => by.get(path))
       .filter(Boolean)
       .map((note) => ({
@@ -111,26 +114,36 @@ class Plus {
         question: excerptOf(note.text),
         linked: degree[note.path] || 0,
         candidates: candidates(note, notes, nb),
-        more: (skip) => candidates(note, notes, nb, Math.random, 4, skip),
+        more: (skip) => candidates(note, notes, nb, Math.random, 5, skip),
+        find: (q, skip) => searchCards(note, notes, nb, q, 8, skip),
       }));
     this.setReview({ due: out.length });
     return out;
   }
 
-  // 이 카드(path) 끝에 target 으로 가는 링크 한 줄을 쓴다. 이유가 없으면 잇지 않는다. 같은 연결은 한 번만 경험치.
+  // 이 카드(path)에 targetPath 카드로 가는 링크 한 줄을 쓴다 (설정의 제목 아래, 없으면 끝에). 이유가 없으면 잇지 않는다. 같은 연결은 한 번만 경험치.
+  // 설정 connectBoth 면 상대 카드에도 이쪽으로 오는 줄을 쓴다 (이미 있으면 그대로)
   // countCard = 이번에 이 카드에서 처음 이은 것: '이은 카드' +1 (카드당 한 번 — 링크를 많이 이을수록 진화하는 게 아니다)
-  // → null (못 이음) 또는 { xp, line 쓴 줄, connectionsLeft 다음 단계까지 남은 '이은 카드' 수 (조건에 없으면 null), nextStage 다음 단계 이름 }
-  async connect(path, target, reason, countCard = false) {
+  // → null (못 이음) 또는 { xp, line 쓴 줄, back 상대에도 썼는지, connectionsLeft 다음 단계까지 남은 '이은 카드' 수 (조건에 없으면 null), nextStage 다음 단계 이름 }
+  async connect(path, targetPath, reason, countCard = false) {
     if (!String(reason || '').trim()) return null;
-    const f = this.plugin.app.vault.getAbstractFileByPath(path);
-    if (!(f instanceof TFile)) return null;
-    let ok = false;
-    await this.plugin.app.vault.process(f, (text) => {
-      const next = appendLink(text, target, reason);
-      ok = next !== null;
-      return ok ? next : text;
-    });
-    if (!ok) return null;
+    const { vault, metadataCache } = this.plugin.app;
+    const from = vault.getAbstractFileByPath(path);
+    const to = vault.getAbstractFileByPath(targetPath);
+    if (!(from instanceof TFile) || !(to instanceof TFile)) return null;
+    const heading = this.plugin.settings.get('connectHeading') || '';
+    const write = async (f, target) => {
+      let ok = false;
+      await vault.process(f, (text) => {
+        const next = appendLink(text, target, reason, heading);
+        ok = next !== null;
+        return ok ? next : text;
+      });
+      return ok;
+    };
+    const target = metadataCache.fileToLinktext(to, path);
+    if (!(await write(from, target))) return null;
+    const back = this.plugin.settings.get('connectBoth') !== false && (await write(to, metadataCache.fileToLinktext(from, targetPath)));
     const r = this.review();
     const key = `${path}\n${target}`;
     const xp = r.paid[key] ? 0 : CONNECT_XP;
@@ -143,6 +156,7 @@ class Plus {
     return {
       xp,
       line: linkLine(target, reason),
+      back,
       connectionsLeft: need ? Math.max(0, need - (g.have.correct || 0)) : null,
       nextStage: need ? this.host.stageName(g, true) : '',
     };
@@ -184,6 +198,19 @@ class Plus {
       due: Math.max(0, r.due - 1),
     });
     this.host.recomputeGrowth();
+  }
+
+  // 넘기기: 상자는 그대로 두고 내일 다시. 본 것으로 치지 않는다
+  skip(key) {
+    const r = this.review();
+    const today = dayNum();
+    this.setReview({ deck: { ...r.deck, [key]: postpone(r.deck[key] || { b: 0, due: today }, today) }, due: Math.max(0, r.due - 1) });
+  }
+
+  // 카드가 아니다: 다시 내지 않는다 (일기 · 템플릿 · 목록 같은 노트)
+  mute(key) {
+    const r = this.review();
+    this.setReview({ muted: { ...(r.muted || {}), [key]: Date.now() }, due: Math.max(0, r.due - 1) });
   }
 
   // 길들이기 문제 n 개: 내가 적은 이유로 먼저, 모자라면 이웃 문제로 (상자 · 오늘 할당량과 상관없이)

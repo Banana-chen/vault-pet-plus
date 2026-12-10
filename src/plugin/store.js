@@ -45,6 +45,8 @@ const DEFAULT_SETTINGS = {
   excludedProjects: [], // 경험치에서 뺄 폴더 (폴더 이름의 해시)
   showPet: true, // 화면에 고양이를 띄운다 (끄면 하우스에서만 본다)
   houseInSidebar: false, // 리본·상태 표시줄로 여는 하우스를 오른쪽 사이드바에 띄운다
+  connectHeading: '', // [Plus] 카드 잇기가 링크 줄을 넣을 제목 (예: 'Related'). 비우면 노트 끝에
+  connectBoth: true, // [Plus] 카드를 이을 때 상대 카드에도 이쪽으로 오는 줄을 쓴다
   position: null, // { x, v: 3 } 고양이 발밑의 가로 자리 (펫 무대 안 좌표)
 
   tugLevel: 'mid',

@@ -28,7 +28,7 @@ class TameModal extends Modal {
   }
 
   onOpen() {
-    this.modalEl.addClass('vpp-modal');
+    this.modalEl.addClass('vpp');
     this.modalEl.toggleClass('vpp-still', !!this.plugin.settings.get('lowPower'));
     this.titleEl.setText(this.t('tame.title'));
     this.renderFood();

@@ -50,12 +50,15 @@ function renameInDeck(deck, from, to) {
   return Object.fromEntries(Object.entries(deck).map(([k, c]) => [moved(k), c]));
 }
 
+// 다음에 보기: 상자는 그대로, 내일 다시 (넘긴 카드는 본 것으로 치지 않는다)
+const postpone = (card, today) => ({ ...card, due: today + 1 });
+
 // 오늘 낼 카드: 이어진 카드가 적은 것(외톨이)부터, 그다음 오래 밀린 것부터, 하루 DAILY_CAP 장까지
-// degree = { path: 이웃 수 } (없으면 밀린 순서만)
-function dueToday(deck, today, doneToday, cap = DAILY_CAP, degree = {}) {
+// degree = { path: 이웃 수 } (없으면 밀린 순서만). muted = { path: 언제 } 카드가 아니라고 한 노트는 내지 않는다
+function dueToday(deck, today, doneToday, cap = DAILY_CAP, degree = {}, muted = {}) {
   const d = (p) => degree[p] || 0;
   return Object.entries(deck)
-    .filter(([, c]) => c.due <= today)
+    .filter(([p, c]) => c.due <= today && !muted[p])
     .sort((a, b) => d(a[0]) - d(b[0]) || a[1].due - b[1].due || a[0].localeCompare(b[0]))
     .slice(0, Math.max(0, cap - doneToday))
     .map(([p]) => p);
@@ -64,4 +67,4 @@ function dueToday(deck, today, doneToday, cap = DAILY_CAP, degree = {}) {
 // 현지 시각 기준 날짜 번호
 const dayNum = (d = new Date()) => Math.floor((d.getTime() - d.getTimezoneOffset() * 60_000) / 86_400_000);
 
-module.exports = { BOX_DAYS, DAILY_CAP, REVIEW_XP, namesOf, firstParagraph, schedule, syncDeck, renameInDeck, dueToday, dayNum };
+module.exports = { BOX_DAYS, DAILY_CAP, REVIEW_XP, namesOf, firstParagraph, schedule, postpone, syncDeck, renameInDeck, dueToday, dayNum };
