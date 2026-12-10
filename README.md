@@ -132,7 +132,7 @@ Everything you write fills your wallet. The first 5,000 characters each day earn
 | Category | What you get |
 |---|---|
 | Meals and snacks | Fill your cat's fullness. It walks over and eats them off the floor. Fullness is a bonus, not a penalty: a hungry cat just asks for food now and then, and still plays. Premium dishes do something extra: keep it full for hours, hide a treasure, tell a fortune or set off a surprise event (with the treasure workshop off: coins and the zoomies instead) |
-| Costumes | 288 pieces across head, face, body, back, hand, effect and full sets. Layer one per slot, save up to three outfits |
+| Costumes | 302 pieces across head, face, body, back, hand, effect and full sets (12 of them Plus's own). Layer one per slot, save up to three outfits |
 | Toys | 36 toys and mini-games plus the LP Table: balls, yarn, a laser pointer, bubbles, a sunbeam, a fishbowl, a cat wheel, a slot machine, whack-a-cat, find-the-cat, beach ball volley, a paw piano, tug of war, a trampoline… After a long stretch of writing, your cat sometimes brings one over during your break. Click the bubble to play |
 | LP | 10 record colors and 22 record patterns (dots, waves, paw prints, marble, galaxy, rainbow rings and more) to style each record. The LP Table itself is in the Toys corner |
 | Star shop | 56 endgame costumes (celestial crowns, six-winged angel wings, a cat that becomes the sun…) and 3 animated fur colors (aurora, neon, hologram), bought only with stars |
@@ -173,7 +173,7 @@ Open the house (cat face in the ribbon, or double-click the cat; your cat's name
 - Name, size (5 steps), fur color, ear shape (13 shapes, free from the start), tail (long or a short nub)
 - **Theme** for the house: Cream, Cocoa, Mint milk, Sakura, Milk choco, or Auto (follows your Obsidian light or dark theme)
 - **Mute**: turns off every sound effect. Also in Obsidian's plugin settings and the command palette
-- Language (English, 한국어, 中文, Русский). It starts in the language your Obsidian is set to. Plus's own text (its windows, menu items and the cat's lines about cards and cats) isn't translated into Russian and shows in English. The Russian translation is by [@rimpk901](https://github.com/rimpk901)
+- Language (English, 한국어, 繁體中文, Русский). It starts in the language your Obsidian is set to. The Russian translation of the original is by [@rimpk901](https://github.com/rimpk901)
 - Speech bubbles, small talk, occasional Obsidian tips
 - Lunch and dinner times, break reminder, when to get sleepy, bedtime, late-night nagging
 - Motions for every situation, with a drag-and-drop editor. All motions are unlocked; switch a situation off to skip its motion, and choose whether full-set costumes mix in their own motions
@@ -182,7 +182,7 @@ Open the house (cat face in the ribbon, or double-click the cat; your cat's name
 - **Neighbor friends** and the **treasure workshop** (surprise events, treasures, the exchange and crafting): each on or off
 - Show or hide the cat on screen, reset its position, see what's new again, start over
 
-Obsidian's own plugin settings for Vault Pet have the everyday switches too: show the cat, open the house in the right sidebar instead of a tab, mute, language, reset position, **Send feedback**, and the daily goal and focus length.
+Obsidian's own plugin settings for Vault Pet have the everyday switches too: show the cat, open the house in the right sidebar instead of a tab, mute, language, reset position, **Send feedback**, the daily goal and focus length, and Plus's **Connect cards** options (the heading links go under, and whether to write a line back in the other card).
 
 ## Commands
 
@@ -218,7 +218,7 @@ Vault Pet has no telemetry, so the only way to know what you like, what's broken
 
 ## Privacy
 
-- Notes are **read** to count your writing. Their contents are never stored or sent anywhere, and the plugin makes no network requests. Plus shows a card's title and the start of its first paragraph inside its own **Connect cards** and taming windows.
+- Notes are **read** to count your writing. Their contents are never stored or sent anywhere, and the plugin makes no network requests. Plus shows a card's title and the start of its first paragraph in its **Connect cards** panel and the taming window.
 - Plus writes to your notes only when you press **Connect** (it adds one link line to the card, and one back in the other card unless you turn that off, see [Connect cards](#connect-cards)), **Write as a new card** (it creates one new note next to the card) or **Make it a link** in Tidy links (that one mention becomes a link). Nothing else creates or edits your notes.
 - Vault Pet never stores file and folder paths as-is: each part of a path is replaced by a short hash. **Plus is different:** its review schedule (which card is due when) and its record of links that already earned XP keep note paths and titles as they are, so with Plus your data file does show the names of your notes.
 - What is saved: for each note, its longest-ever character and link counts and a few feature counts (kept for a while after you delete a note, so restoring it doesn't count twice); hourly writing totals per top-level folder; your cat; and with Plus, the review schedule, the links that earned XP and your cats. All of it lives in `.obsidian/plugins/vault-pet-plus/data.json`.
@@ -273,24 +273,16 @@ After you update Vault Pet and close the **What's new** window in the Vault Pet 
 
 ### 中文
 
-**Vault Pet Plus** 是 Vault Pet 的個人分支，把每則筆記當成卡片盒裡的一張卡：
+**Vault Pet Plus** 是 [Vault Pet](https://github.com/elliott-json-park/obsidian-vault-pet) 的個人分支，把每則筆記當成卡片盒裡的一張卡：重點不是背筆記，而是不斷找出卡片之間的連結。原版的功能全部保留，整個介面是繁體中文。
 
-- **串連卡片**：貓叼回一張舊卡（標題和第一段開頭），附上通常兩張相關、兩張隨機抽到的卡片。寫一句「為什麼相關」才能連起來，連結會加在筆記尾端。連完可以按「寫成新卡片」，把理由變成同一個資料夾裡的新筆記，連回這兩張卡。
-- **整理連結**：把筆記裡以純文字出現的標題改成連結，只改你按下的那幾處。
-- **陌生的貓**：寫作習慣有時會引來牠。收服的題目大多來自你寫過的理由，不夠時改問哪張卡和它連在一起。收服的貓收進貓咪圖鑑，可以隨時帶在身邊，各自成長。
-- **進化**：需要等級和牠喜歡的習慣，每一階段都是新的外形（輪廓、尾巴、翅膀或光環等），第二、三階段還有專屬動作；進化後不會退回。
-- **繁體中文介面**：整個中文介面都是繁體中文。
-- **和原版不同**：Plus 只在你按下按鈕時寫入或新建筆記，但會以原始的筆記路徑和標題記下複習排程，並每 10 分鐘讀一次所有筆記。詳見英文的 Privacy 一節。
+- **串連卡片**：在右側邊欄開一個面板，不擋編輯器。貓叼回一張舊卡，附上幾張可能相關的卡（互相提到、共同標籤、共同鄰居多的排前面，再加一張隨機抽的）。點標題就在編輯器打開，滑過會有預覽；推薦不合意可以「換一批」，或用標題搜尋任何一張卡。選一張、寫一句「為什麼相關」才能連。連結寫成 `- [[對方]]：理由`，預設兩張卡都寫；在外掛設定可以指定收在哪個標題下，或關掉寫到對方。「下次再看」明天再出現、不算拜訪；「不是卡片」讓日記、模板這類筆記不再出現。連完可按「寫成新卡片」，把理由變成同一個資料夾裡的新筆記，連回這兩張卡。
+- **整理連結**：找出筆記裡以純文字出現的其他筆記標題，看過前後對照後，只改你按下的那幾處。
+- **陌生的貓**：寫作習慣有時會引來一隻沒見過的貓。拿商店的食物靠近牠，再回答幾題，多半是「你用這個理由連到了哪一張卡」。收服的貓進**貓咪圖鑑**，隨時可以帶在身邊，各自成長、各自進化。
+- **和原版不同的地方**：Plus 只在你按下按鈕時寫入或新建筆記，但複習排程和已給過經驗值的連結會以原始的筆記路徑和標題記下，而且每 10 分鐘讀一次所有筆記。詳見英文的 [Privacy](#privacy)。
 
-以下是原版 Vault Pet 的簡體中文說明。
+語言：第一次啟動跟著 Obsidian 的介面語言；之後在 設定 → 社群外掛 → Vault Pet Plus → 語言，或在貓屋的「設定」頁切換（繁體中文／English／한국어／Русский）。
 
-**Vault Pet** 是一只陪你养成 Obsidian 好习惯、随着写作而成长的像素小猫。它待在工作区底部陪你一起打字，你写下的字数、链接和新笔记都会变成经验值和金币。小屋的「主页」专为写作准备：今日目标、带休息的专注计时、待办清单、教你用好 Obsidian 的每日任务（链接、标签、日记、属性、整理笔记、连起孤立笔记）、当前笔记周围的笔记地图和最近的笔记。待办只保存在插件里，主页不会新建或修改任何笔记。345 套装扮、36 种玩具和小游戏、174 枚成就徽章，还有来串门的街坊好友和用宝物做装扮的宝物工坊（都可以在设置里关掉），60 个动作一开始全部免费，可以按情境挑选或关闭。粘贴进来的文字和从回收站恢复的笔记不计数；笔记内容只会被读取统计，不会被保存或发送到任何地方。
-
-- **自带中文界面**：猫咪的对话、小屋、商店、成就、设置和命令全部支持中文（Vault Pet Plus 为繁体中文）。
-- 首次安装时会跟随 Obsidian 的界面语言（中文则自动选中文）。
-- 切换语言：设置 → 第三方插件 → Vault Pet Plus → 语言，或在小屋的「设置」页里选择 中文 / English / 한국어。
-
-安装：Vault Pet Plus 不在第三方插件列表里，请参考英文的 [Installation](#installation) 一节。
+安裝：Plus 不在社群外掛清單裡，請看英文的 [Installation](#installation)。
 
 ### 한국어
 
