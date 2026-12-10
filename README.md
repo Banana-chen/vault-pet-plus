@@ -4,8 +4,6 @@
 
 > A personal fork of [Vault Pet](https://github.com/elliott-json-park/obsidian-vault-pet) by Elliott Park. It keeps everything Vault Pet does and adds **Connect cards** (a sidebar panel to revisit an old card and link it to another, with a reason), **Tidy links**, and more cats to meet, tame and evolve. See [What Plus adds](#what-plus-adds). The rest of this README describes the original plugin, with notes where Plus differs (installation, commands, privacy).
 
-![A big pixel cat typing on a tiny laptop next to the headline "Write a little. Watch your cat grow.", with a daily word goal, focus sessions, finished tasks and 320 costumes listed beside it, and Mochi's status bar showing 231 of 300 words.](docs/listing/1-hero.png)
-
 Vault Pet turns writing into a cozy little game with a goal you can see. A hand-drawn pixel cat strolls along the bottom of your notes (never over the sidebars or the status bar, so it stays clear of their buttons), pulls out a tiny laptop and types along with you, and levels up from what you put into your notes. Its house has a **Home** made for working in Obsidian: today's goal, a focus timer with breaks, a to-do list, quests that teach good note habits (links, tags, daily notes, properties, tidying up), a small map of the notes around the one you're in, and your recent notes. Spend the coins on costumes, toys and snacks, collect badges, and watch your cat grow alongside your notes.
 
 ![Mochi the cat pulls out a tiny laptop and types along, a thought bubble over its head, while a paragraph of a novel is being written in the note above.](docs/typing.gif)
@@ -198,17 +196,6 @@ The original plugin is in Community plugins as **Vault Pet**. You don't need bot
 
 Vault Pet is desktop only, since petting, dragging and right-clicking your cat are a big part of the fun.
 
-## Also on your desktop: Kit Commit
-
-Working with Claude Code or Codex too? **[Kit Commit](https://elliott-json-park.github.io/kitcommit-releases/)** is the free desktop edition of the same cat for Windows and Mac. Instead of your writing, it turns your AI token usage into XP and coins: it types along while a reply is being written, claps when it's done and waves when your OK is needed. It never reads your conversations. [Download it here](https://elliott-json-park.github.io/kitcommit-releases/).
-
-## More from Vault Pet's author
-
-- **[Vault Orrery](https://community.obsidian.md/plugins/vault-orrery)**: your vault as a 3D galaxy, where every folder is a solar system. Replay how it grew, note by note.
-- **[Class Timetable](https://community.obsidian.md/plugins/class-timetable)**: a weekly class timetable for students, with each class's lecture notes one click away. Desktop and mobile.
-- **[Tag Graph](https://community.obsidian.md/plugins/tag-graph)**: a graph view for Bases where tags, folders and properties become hubs. Tag, retag and merge by dragging.
-- **[Download Pulse](https://community.obsidian.md/plugins/plugin-pulse)**: download stats for plugin authors: every plugin's downloads, rank and milestones in one dashboard.
-
 ## Feedback
 
 Vault Pet has no telemetry, so the only way to know what you like, what's broken and what's missing is if you say so.
@@ -241,10 +228,6 @@ Vault Pet has no telemetry, so the only way to know what you like, what's broken
 | **A device name** | So two devices that sync the same vault merge their progress instead of overwriting each other | Made once and kept in Obsidian's local storage on this device, where it never syncs. It's a random string with nothing about you or the device in it |
 | **Your browser (link only)** | The **Send feedback**, **Suggest a costume** and **Star on GitHub** buttons | Only when you press one of them. **Send feedback** opens this repository's issue page; **Suggest a costume** and **Star on GitHub** open the original Vault Pet's costume form and main page. Vault Pet itself still makes no network requests |
 
-### One-time message
-
-After you update Vault Pet and close the **What's new** window in the Vault Pet house, a small window asks you to star the original Vault Pet repository on GitHub if you enjoy the plugin. It appears **once**, inside Vault Pet's own house (never as a pop-up elsewhere in Obsidian), only for people who updated rather than new installs, and it never comes back after that. Nothing in the game depends on it. There are no other messages or ads.
-
 ## FAQ
 
 **I don't write much. I mostly use Obsidian for tasks and daily notes.** That works too. Every task you check off is 5 XP and 5 coins, new notes and links count, and you can set a small daily goal (or turn it off).
@@ -271,6 +254,8 @@ After you update Vault Pet and close the **What's new** window in the Vault Pet 
 
 ---
 
+## Other languages
+
 ### 中文
 
 **Vault Pet Plus** 是 [Vault Pet](https://github.com/elliott-json-park/obsidian-vault-pet) 的個人分支，把每則筆記當成卡片盒裡的一張卡：重點不是背筆記，而是不斷找出卡片之間的連結。原版的功能全部保留，整個介面是繁體中文。
@@ -286,11 +271,16 @@ After you update Vault Pet and close the **What's new** window in the Vault Pet 
 
 ### 한국어
 
-**Vault Pet Plus** 는 Vault Pet 의 개인 포크예요. 카드 잇기 · 링크 정리 · 고양이 도감, 그리고 원래 플러그인과 다른 점(노트에 쓰는 때, 저장하는 것)은 [위의 영어 설명](#what-plus-adds)을 보세요. 아래는 원래 Vault Pet 소개예요.
+**Vault Pet Plus** 는 [Vault Pet](https://github.com/elliott-json-park/obsidian-vault-pet) 의 개인 포크예요. 노트 하나하나를 메모 상자의 카드로 보고, 외우기보다 카드 사이의 연결을 계속 찾게 도와요. 원래 Vault Pet 의 기능은 모두 그대로예요.
 
-**Vault Pet(볼트 펫)** 은 옵시디언 쓰는 습관을 같이 들이고, 글을 쓸수록 자라는 도트 고양이예요. 작업 영역 바닥에서 같이 타이핑하고, 쓴 글자·링크·새 노트가 경험치와 코인이 돼요. 하우스의 **홈**은 옵시디언으로 일할 때 필요한 것들로 채웠어요: 오늘의 목표, 쉬는 시간까지 이어지는 집중 타이머, 할 일 목록, 옵시디언을 잘 쓰게 돕는 오늘 퀘스트(링크 · 태그 · 데일리 노트 · 속성 · 노트 정리 · 외톨이 노트 잇기), 지금 노트 둘레의 노트 지도, 최근 노트. 할 일은 플러그인 안에만 저장되고, 홈은 노트를 만들거나 고치지 않아요. 코스튬 345개(별로만 사는 끝판왕 코스튬 56개 포함), 장난감·미니게임 36개, 업적 174개, 놀러 오는 동네 친구와 주운 보물로 옷을 만드는 보물 공방(설정에서 끌 수 있어요), 모션 60개는 처음부터 모두 공짜라 상황마다 고르거나 끌 수 있어요. Lv80 다음에는 별이 쌓이고, 기간·칸·색을 골라 나만의 자랑 카드를 만들 수 있어요. 붙여 넣은 글이나 지웠다 되살린 노트는 세지 않고, 노트 내용은 읽기만 할 뿐 어디에도 저장하거나 보내지 않아요. 고양이 언어는 옵시디언 언어 설정을 따라 처음에 정해지고, 하우스 설정에서 바꿀 수 있어요.
+- **카드 잇기**: 오른쪽 사이드바에 판이 열려서 편집기를 가리지 않아요. 고양이가 옛 카드 한 장과 이어질 만한 카드 몇 장을 가져와요 (서로 언급하거나 태그 · 이웃이 많이 겹치는 카드가 먼저, 우연히 뽑은 한 장도). 제목을 누르면 편집기에서 열리고, 올리면 미리보기가 떠요. 마음에 드는 카드가 없으면 '다른 카드 보기'를 누르거나 제목으로 아무 카드나 찾을 수 있어요. 하나를 고르고 왜 이어지는지 한 줄을 적어야 이어져요. 링크는 `- [[상대]]：이유` 꼴로, 기본으로 두 카드 모두에 써요. 플러그인 설정에서 어느 제목 아래에 쓸지 정하거나, 상대 카드에 쓰기를 끌 수 있어요. '다음에'는 내일 다시 나오고 본 것으로 치지 않아요. '카드 아님'은 일기 · 템플릿처럼 이을 일이 없는 노트를 다시 내지 않아요. 이은 뒤 '새 카드로 쓰기'를 누르면 이유가 같은 폴더의 새 노트가 되고, 두 카드로 링크해요.
+- **링크 정리**: 다른 노트 제목이 그냥 글자로 적힌 곳을 찾아, 앞뒤를 보여 주고 누른 곳만 링크로 바꿔요.
+- **낯선 고양이**: 글 쓰는 습관이 가끔 처음 보는 고양이를 불러와요. 상점 먹이를 주고 몇 문제에 답하면 돼요. 문제는 대개 '이 이유로 어느 카드와 이었나요?'예요. 데려온 고양이는 **고양이 도감**에 들어가고, 언제든 데리고 다닐 수 있어요. 고양이마다 따로 자라고 따로 진화해요.
+- **원래 플러그인과 다른 점**: Plus 도 버튼을 눌렀을 때만 노트를 쓰거나 만들어요. 다만 복습 일정과 경험치를 준 링크는 노트 경로 · 제목 그대로 기록하고, 10분마다 모든 노트를 한 번 읽어요. 자세한 건 영어 [Privacy](#privacy) 를 보세요.
 
-Claude Code·Codex 로 일한다면, AI 토큰 사용량을 코인으로 바꿔 주는 데스크톱판 **[킷커밋(Kit Commit)](https://elliott-json-park.github.io/kitcommit-releases/ko/)** 도 무료로 받을 수 있어요 (윈도우·맥).
+언어: 처음에는 옵시디언 언어를 따르고, 설정 → 커뮤니티 플러그인 → Vault Pet Plus → 언어, 또는 하우스 '설정'에서 바꿀 수 있어요 (한국어 / English / 繁體中文 / Русский).
+
+설치: Plus 는 커뮤니티 플러그인 목록에 없어요. 영어 [Installation](#installation) 을 보세요.
 
 ---
 
