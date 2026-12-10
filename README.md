@@ -4,8 +4,6 @@
 
 > A personal fork of [Vault Pet](https://github.com/elliott-json-park/obsidian-vault-pet) by Elliott Park. It keeps everything Vault Pet does and adds **Connect cards** (a sidebar panel to revisit an old card and link it to another, with a reason), **Tidy links**, and more cats to meet, tame and evolve. See [What Plus adds](#what-plus-adds). The rest of this README describes the original plugin, with notes where Plus differs (installation, commands, privacy).
 
-![A big pixel cat typing on a tiny laptop next to the headline "Write a little. Watch your cat grow.", with a daily word goal, focus sessions, finished tasks and 320 costumes listed beside it, and Mochi's status bar showing 231 of 300 words.](docs/listing/1-hero.png)
-
 Vault Pet turns writing into a cozy little game with a goal you can see. A hand-drawn pixel cat strolls along the bottom of your notes (never over the sidebars or the status bar, so it stays clear of their buttons), pulls out a tiny laptop and types along with you, and levels up from what you put into your notes. Its house has a **Home** made for working in Obsidian: today's goal, a focus timer with breaks, a to-do list, quests that teach good note habits (links, tags, daily notes, properties, tidying up), a small map of the notes around the one you're in, and your recent notes. Spend the coins on costumes, toys and snacks, collect badges, and watch your cat grow alongside your notes.
 
 ![Mochi the cat pulls out a tiny laptop and types along, a thought bubble over its head, while a paragraph of a novel is being written in the note above.](docs/typing.gif)
@@ -132,7 +130,7 @@ Everything you write fills your wallet. The first 5,000 characters each day earn
 | Category | What you get |
 |---|---|
 | Meals and snacks | Fill your cat's fullness. It walks over and eats them off the floor. Fullness is a bonus, not a penalty: a hungry cat just asks for food now and then, and still plays. Premium dishes do something extra: keep it full for hours, hide a treasure, tell a fortune or set off a surprise event (with the treasure workshop off: coins and the zoomies instead) |
-| Costumes | 288 pieces across head, face, body, back, hand, effect and full sets. Layer one per slot, save up to three outfits |
+| Costumes | 302 pieces across head, face, body, back, hand, effect and full sets (12 of them Plus's own). Layer one per slot, save up to three outfits |
 | Toys | 36 toys and mini-games plus the LP Table: balls, yarn, a laser pointer, bubbles, a sunbeam, a fishbowl, a cat wheel, a slot machine, whack-a-cat, find-the-cat, beach ball volley, a paw piano, tug of war, a trampoline… After a long stretch of writing, your cat sometimes brings one over during your break. Click the bubble to play |
 | LP | 10 record colors and 22 record patterns (dots, waves, paw prints, marble, galaxy, rainbow rings and more) to style each record. The LP Table itself is in the Toys corner |
 | Star shop | 56 endgame costumes (celestial crowns, six-winged angel wings, a cat that becomes the sun…) and 3 animated fur colors (aurora, neon, hologram), bought only with stars |
@@ -173,7 +171,7 @@ Open the house (cat face in the ribbon, or double-click the cat; your cat's name
 - Name, size (5 steps), fur color, ear shape (13 shapes, free from the start), tail (long or a short nub)
 - **Theme** for the house: Cream, Cocoa, Mint milk, Sakura, Milk choco, or Auto (follows your Obsidian light or dark theme)
 - **Mute**: turns off every sound effect. Also in Obsidian's plugin settings and the command palette
-- Language (English, 한국어, 中文, Русский). It starts in the language your Obsidian is set to. Plus's own text (its windows, menu items and the cat's lines about cards and cats) isn't translated into Russian and shows in English. The Russian translation is by [@rimpk901](https://github.com/rimpk901)
+- Language (English, 한국어, 繁體中文, Русский). It starts in the language your Obsidian is set to. The Russian translation of the original is by [@rimpk901](https://github.com/rimpk901)
 - Speech bubbles, small talk, occasional Obsidian tips
 - Lunch and dinner times, break reminder, when to get sleepy, bedtime, late-night nagging
 - Motions for every situation, with a drag-and-drop editor. All motions are unlocked; switch a situation off to skip its motion, and choose whether full-set costumes mix in their own motions
@@ -182,7 +180,7 @@ Open the house (cat face in the ribbon, or double-click the cat; your cat's name
 - **Neighbor friends** and the **treasure workshop** (surprise events, treasures, the exchange and crafting): each on or off
 - Show or hide the cat on screen, reset its position, see what's new again, start over
 
-Obsidian's own plugin settings for Vault Pet have the everyday switches too: show the cat, open the house in the right sidebar instead of a tab, mute, language, reset position, **Send feedback**, and the daily goal and focus length.
+Obsidian's own plugin settings for Vault Pet have the everyday switches too: show the cat, open the house in the right sidebar instead of a tab, mute, language, reset position, **Send feedback**, the daily goal and focus length, and Plus's **Connect cards** options (the heading links go under, and whether to write a line back in the other card).
 
 ## Commands
 
@@ -198,17 +196,6 @@ The original plugin is in Community plugins as **Vault Pet**. You don't need bot
 
 Vault Pet is desktop only, since petting, dragging and right-clicking your cat are a big part of the fun.
 
-## Also on your desktop: Kit Commit
-
-Working with Claude Code or Codex too? **[Kit Commit](https://elliott-json-park.github.io/kitcommit-releases/)** is the free desktop edition of the same cat for Windows and Mac. Instead of your writing, it turns your AI token usage into XP and coins: it types along while a reply is being written, claps when it's done and waves when your OK is needed. It never reads your conversations. [Download it here](https://elliott-json-park.github.io/kitcommit-releases/).
-
-## More from Vault Pet's author
-
-- **[Vault Orrery](https://community.obsidian.md/plugins/vault-orrery)**: your vault as a 3D galaxy, where every folder is a solar system. Replay how it grew, note by note.
-- **[Class Timetable](https://community.obsidian.md/plugins/class-timetable)**: a weekly class timetable for students, with each class's lecture notes one click away. Desktop and mobile.
-- **[Tag Graph](https://community.obsidian.md/plugins/tag-graph)**: a graph view for Bases where tags, folders and properties become hubs. Tag, retag and merge by dragging.
-- **[Download Pulse](https://community.obsidian.md/plugins/plugin-pulse)**: download stats for plugin authors: every plugin's downloads, rank and milestones in one dashboard.
-
 ## Feedback
 
 Vault Pet has no telemetry, so the only way to know what you like, what's broken and what's missing is if you say so.
@@ -218,7 +205,7 @@ Vault Pet has no telemetry, so the only way to know what you like, what's broken
 
 ## Privacy
 
-- Notes are **read** to count your writing. Their contents are never stored or sent anywhere, and the plugin makes no network requests. Plus shows a card's title and the start of its first paragraph inside its own **Connect cards** and taming windows.
+- Notes are **read** to count your writing. Their contents are never stored or sent anywhere, and the plugin makes no network requests. Plus shows a card's title and the start of its first paragraph in its **Connect cards** panel and the taming window.
 - Plus writes to your notes only when you press **Connect** (it adds one link line to the card, and one back in the other card unless you turn that off, see [Connect cards](#connect-cards)), **Write as a new card** (it creates one new note next to the card) or **Make it a link** in Tidy links (that one mention becomes a link). Nothing else creates or edits your notes.
 - Vault Pet never stores file and folder paths as-is: each part of a path is replaced by a short hash. **Plus is different:** its review schedule (which card is due when) and its record of links that already earned XP keep note paths and titles as they are, so with Plus your data file does show the names of your notes.
 - What is saved: for each note, its longest-ever character and link counts and a few feature counts (kept for a while after you delete a note, so restoring it doesn't count twice); hourly writing totals per top-level folder; your cat; and with Plus, the review schedule, the links that earned XP and your cats. All of it lives in `.obsidian/plugins/vault-pet-plus/data.json`.
@@ -240,10 +227,6 @@ Vault Pet has no telemetry, so the only way to know what you like, what's broken
 | **Backup of the data file** | To bring your cat back if `data.json` is ever damaged (a crash mid-save, a sync conflict) | Once a day, a copy is written next to it as `data.backup.json`. A damaged file is kept as `data.broken-<time>.json` rather than deleted. Before merging changes from another device, this device's copy is kept as `data.premerge.json` (at most every 10 minutes) |
 | **A device name** | So two devices that sync the same vault merge their progress instead of overwriting each other | Made once and kept in Obsidian's local storage on this device, where it never syncs. It's a random string with nothing about you or the device in it |
 | **Your browser (link only)** | The **Send feedback**, **Suggest a costume** and **Star on GitHub** buttons | Only when you press one of them. **Send feedback** opens this repository's issue page; **Suggest a costume** and **Star on GitHub** open the original Vault Pet's costume form and main page. Vault Pet itself still makes no network requests |
-
-### One-time message
-
-After you update Vault Pet and close the **What's new** window in the Vault Pet house, a small window asks you to star the original Vault Pet repository on GitHub if you enjoy the plugin. It appears **once**, inside Vault Pet's own house (never as a pop-up elsewhere in Obsidian), only for people who updated rather than new installs, and it never comes back after that. Nothing in the game depends on it. There are no other messages or ads.
 
 ## FAQ
 
@@ -271,34 +254,33 @@ After you update Vault Pet and close the **What's new** window in the Vault Pet 
 
 ---
 
+## Other languages
+
 ### 中文
 
-**Vault Pet Plus** 是 Vault Pet 的個人分支，把每則筆記當成卡片盒裡的一張卡：
+**Vault Pet Plus** 是 [Vault Pet](https://github.com/elliott-json-park/obsidian-vault-pet) 的個人分支，把每則筆記當成卡片盒裡的一張卡：重點不是背筆記，而是不斷找出卡片之間的連結。原版的功能全部保留，整個介面是繁體中文。
 
-- **串連卡片**：貓叼回一張舊卡（標題和第一段開頭），附上通常兩張相關、兩張隨機抽到的卡片。寫一句「為什麼相關」才能連起來，連結會加在筆記尾端。連完可以按「寫成新卡片」，把理由變成同一個資料夾裡的新筆記，連回這兩張卡。
-- **整理連結**：把筆記裡以純文字出現的標題改成連結，只改你按下的那幾處。
-- **陌生的貓**：寫作習慣有時會引來牠。收服的題目大多來自你寫過的理由，不夠時改問哪張卡和它連在一起。收服的貓收進貓咪圖鑑，可以隨時帶在身邊，各自成長。
-- **進化**：需要等級和牠喜歡的習慣，每一階段都是新的外形（輪廓、尾巴、翅膀或光環等），第二、三階段還有專屬動作；進化後不會退回。
-- **繁體中文介面**：整個中文介面都是繁體中文。
-- **和原版不同**：Plus 只在你按下按鈕時寫入或新建筆記，但會以原始的筆記路徑和標題記下複習排程，並每 10 分鐘讀一次所有筆記。詳見英文的 Privacy 一節。
+- **串連卡片**：在右側邊欄開一個面板，不擋編輯器。貓叼回一張舊卡，附上幾張可能相關的卡（互相提到、共同標籤、共同鄰居多的排前面，再加一張隨機抽的）。點標題就在編輯器打開，滑過會有預覽；推薦不合意可以「換一批」，或用標題搜尋任何一張卡。選一張、寫一句「為什麼相關」才能連。連結寫成 `- [[對方]]：理由`，預設兩張卡都寫；在外掛設定可以指定收在哪個標題下，或關掉寫到對方。「下次再看」明天再出現、不算拜訪；「不是卡片」讓日記、模板這類筆記不再出現。連完可按「寫成新卡片」，把理由變成同一個資料夾裡的新筆記，連回這兩張卡。
+- **整理連結**：找出筆記裡以純文字出現的其他筆記標題，看過前後對照後，只改你按下的那幾處。
+- **陌生的貓**：寫作習慣有時會引來一隻沒見過的貓。拿商店的食物靠近牠，再回答幾題，多半是「你用這個理由連到了哪一張卡」。收服的貓進**貓咪圖鑑**，隨時可以帶在身邊，各自成長、各自進化。
+- **和原版不同的地方**：Plus 只在你按下按鈕時寫入或新建筆記，但複習排程和已給過經驗值的連結會以原始的筆記路徑和標題記下，而且每 10 分鐘讀一次所有筆記。詳見英文的 [Privacy](#privacy)。
 
-以下是原版 Vault Pet 的簡體中文說明。
+語言：第一次啟動跟著 Obsidian 的介面語言；之後在 設定 → 社群外掛 → Vault Pet Plus → 語言，或在貓屋的「設定」頁切換（繁體中文／English／한국어／Русский）。
 
-**Vault Pet** 是一只陪你养成 Obsidian 好习惯、随着写作而成长的像素小猫。它待在工作区底部陪你一起打字，你写下的字数、链接和新笔记都会变成经验值和金币。小屋的「主页」专为写作准备：今日目标、带休息的专注计时、待办清单、教你用好 Obsidian 的每日任务（链接、标签、日记、属性、整理笔记、连起孤立笔记）、当前笔记周围的笔记地图和最近的笔记。待办只保存在插件里，主页不会新建或修改任何笔记。345 套装扮、36 种玩具和小游戏、174 枚成就徽章，还有来串门的街坊好友和用宝物做装扮的宝物工坊（都可以在设置里关掉），60 个动作一开始全部免费，可以按情境挑选或关闭。粘贴进来的文字和从回收站恢复的笔记不计数；笔记内容只会被读取统计，不会被保存或发送到任何地方。
-
-- **自带中文界面**：猫咪的对话、小屋、商店、成就、设置和命令全部支持中文（Vault Pet Plus 为繁体中文）。
-- 首次安装时会跟随 Obsidian 的界面语言（中文则自动选中文）。
-- 切换语言：设置 → 第三方插件 → Vault Pet Plus → 语言，或在小屋的「设置」页里选择 中文 / English / 한국어。
-
-安装：Vault Pet Plus 不在第三方插件列表里，请参考英文的 [Installation](#installation) 一节。
+安裝：Plus 不在社群外掛清單裡，請看英文的 [Installation](#installation)。
 
 ### 한국어
 
-**Vault Pet Plus** 는 Vault Pet 의 개인 포크예요. 카드 잇기 · 링크 정리 · 고양이 도감, 그리고 원래 플러그인과 다른 점(노트에 쓰는 때, 저장하는 것)은 [위의 영어 설명](#what-plus-adds)을 보세요. 아래는 원래 Vault Pet 소개예요.
+**Vault Pet Plus** 는 [Vault Pet](https://github.com/elliott-json-park/obsidian-vault-pet) 의 개인 포크예요. 노트 하나하나를 메모 상자의 카드로 보고, 외우기보다 카드 사이의 연결을 계속 찾게 도와요. 원래 Vault Pet 의 기능은 모두 그대로예요.
 
-**Vault Pet(볼트 펫)** 은 옵시디언 쓰는 습관을 같이 들이고, 글을 쓸수록 자라는 도트 고양이예요. 작업 영역 바닥에서 같이 타이핑하고, 쓴 글자·링크·새 노트가 경험치와 코인이 돼요. 하우스의 **홈**은 옵시디언으로 일할 때 필요한 것들로 채웠어요: 오늘의 목표, 쉬는 시간까지 이어지는 집중 타이머, 할 일 목록, 옵시디언을 잘 쓰게 돕는 오늘 퀘스트(링크 · 태그 · 데일리 노트 · 속성 · 노트 정리 · 외톨이 노트 잇기), 지금 노트 둘레의 노트 지도, 최근 노트. 할 일은 플러그인 안에만 저장되고, 홈은 노트를 만들거나 고치지 않아요. 코스튬 345개(별로만 사는 끝판왕 코스튬 56개 포함), 장난감·미니게임 36개, 업적 174개, 놀러 오는 동네 친구와 주운 보물로 옷을 만드는 보물 공방(설정에서 끌 수 있어요), 모션 60개는 처음부터 모두 공짜라 상황마다 고르거나 끌 수 있어요. Lv80 다음에는 별이 쌓이고, 기간·칸·색을 골라 나만의 자랑 카드를 만들 수 있어요. 붙여 넣은 글이나 지웠다 되살린 노트는 세지 않고, 노트 내용은 읽기만 할 뿐 어디에도 저장하거나 보내지 않아요. 고양이 언어는 옵시디언 언어 설정을 따라 처음에 정해지고, 하우스 설정에서 바꿀 수 있어요.
+- **카드 잇기**: 오른쪽 사이드바에 판이 열려서 편집기를 가리지 않아요. 고양이가 옛 카드 한 장과 이어질 만한 카드 몇 장을 가져와요 (서로 언급하거나 태그 · 이웃이 많이 겹치는 카드가 먼저, 우연히 뽑은 한 장도). 제목을 누르면 편집기에서 열리고, 올리면 미리보기가 떠요. 마음에 드는 카드가 없으면 '다른 카드 보기'를 누르거나 제목으로 아무 카드나 찾을 수 있어요. 하나를 고르고 왜 이어지는지 한 줄을 적어야 이어져요. 링크는 `- [[상대]]：이유` 꼴로, 기본으로 두 카드 모두에 써요. 플러그인 설정에서 어느 제목 아래에 쓸지 정하거나, 상대 카드에 쓰기를 끌 수 있어요. '다음에'는 내일 다시 나오고 본 것으로 치지 않아요. '카드 아님'은 일기 · 템플릿처럼 이을 일이 없는 노트를 다시 내지 않아요. 이은 뒤 '새 카드로 쓰기'를 누르면 이유가 같은 폴더의 새 노트가 되고, 두 카드로 링크해요.
+- **링크 정리**: 다른 노트 제목이 그냥 글자로 적힌 곳을 찾아, 앞뒤를 보여 주고 누른 곳만 링크로 바꿔요.
+- **낯선 고양이**: 글 쓰는 습관이 가끔 처음 보는 고양이를 불러와요. 상점 먹이를 주고 몇 문제에 답하면 돼요. 문제는 대개 '이 이유로 어느 카드와 이었나요?'예요. 데려온 고양이는 **고양이 도감**에 들어가고, 언제든 데리고 다닐 수 있어요. 고양이마다 따로 자라고 따로 진화해요.
+- **원래 플러그인과 다른 점**: Plus 도 버튼을 눌렀을 때만 노트를 쓰거나 만들어요. 다만 복습 일정과 경험치를 준 링크는 노트 경로 · 제목 그대로 기록하고, 10분마다 모든 노트를 한 번 읽어요. 자세한 건 영어 [Privacy](#privacy) 를 보세요.
 
-Claude Code·Codex 로 일한다면, AI 토큰 사용량을 코인으로 바꿔 주는 데스크톱판 **[킷커밋(Kit Commit)](https://elliott-json-park.github.io/kitcommit-releases/ko/)** 도 무료로 받을 수 있어요 (윈도우·맥).
+언어: 처음에는 옵시디언 언어를 따르고, 설정 → 커뮤니티 플러그인 → Vault Pet Plus → 언어, 또는 하우스 '설정'에서 바꿀 수 있어요 (한국어 / English / 繁體中文 / Русский).
+
+설치: Plus 는 커뮤니티 플러그인 목록에 없어요. 영어 [Installation](#installation) 을 보세요.
 
 ---
 

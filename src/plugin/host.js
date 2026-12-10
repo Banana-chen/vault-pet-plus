@@ -1391,8 +1391,9 @@ class KitHost {
       petShown: !!settings.get('showPet'),
       firstRun: !state.get('onboarded'),
       version: this.plugin.manifest ? this.plugin.manifest.version : '',
-      // 2.5.0: 업데이트한 기존 사용자에게 GitHub 별 안내 창을 딱 한 번 ('새로 생긴 것' 창을 닫은 뒤. 보상 없음)
-      starAsk: !!state.get('starPending') && !state.get('starAsked'),
+      // 2.5.0 원작은 업데이트한 사용자에게 GitHub 별 안내 창을 한 번 띄운다. [Plus] 포크는 원작 저장소로 별을 달라는 창을 띄우지 않는다.
+      // 설정의 별 단추(누를 때만)는 남긴다. checkVersion 의 starPending 은 상류와 어긋나지 않게 그대로 둔다 (아무도 읽지 않는다)
+      starAsk: false,
       whatsNew: state.get('whatsNew') || null, // 업데이트 뒤 아직 안 본 '새로 생긴 것' (버전 문자열)
       vault: this.vaultStats(),
       // 동네 친구 · 보물 공방 (2.2.0 에 돌아왔다). 꺼도 가진 것은 그대로라 늘 보내고, 탭을 숨기는 건 하우스가 설정을 보고 한다

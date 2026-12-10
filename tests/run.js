@@ -1486,6 +1486,17 @@ test('whats new: 업데이트한 사람에게만 한 번 (처음 설치한 사�
   assert.strictEqual((await fresh.host.onInvoke('house:get')).whatsNew, null);
 });
 
+test('[Plus] star ask: 업데이트해도 원작 저장소에 별을 달라는 창은 저절로 뜨지 않는다 (설정의 별 단추는 그대로)', async () => {
+  const old = makeHost({ state: { onboarded: true, lastVersion: '1.2.5' } });
+  old.plugin.manifest = { version: '1.3.0' };
+  old.host.checkVersion();
+  const d = await old.host.onInvoke('house:get');
+  assert.strictEqual(d.whatsNew, '1.3.0', '새로 생긴 것은 그대로 보여 준다');
+  assert.strictEqual(d.starAsk, false);
+  const stale = makeHost({ state: { onboarded: true, starPending: true } });
+  assert.strictEqual((await stale.host.onInvoke('house:get')).starAsk, false, '예전에 걸어 둔 안내도 띄우지 않는다');
+});
+
 test('house.css: 빌드하면 중첩 · :has · !important 가 없다 (옵시디언 자동 리뷰)', () => {
   const fs = require('fs');
   const build = fs.readFileSync(path.join(__dirname, '..', 'scripts/build.js'), 'utf8');
