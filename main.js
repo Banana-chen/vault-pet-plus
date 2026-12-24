@@ -1,5 +1,5 @@
 /*
- * Vault Pet 2.12.0-plus.11 — Obsidian plugin (built 2026-12-24)
+ * Vault Pet 2.12.0-plus.12 — Obsidian plugin (built 2026-12-24)
  * 옵시디언에 글을 쓸수록 자라는 도트 고양이. 소스: src/ (node scripts/build.js 로 이 파일을 만든다)
  * 비공식 팬메이드. Anthropic 과 관련이 없습니다.
  */
@@ -25815,6 +25815,7 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
   if (!I) return;
   I.NEWS = [
     // [Plus] 포크 릴리스는 '<상류>-plus.N' 으로 넣는다. 글은 i18n-plus.js 에
+    { v: '2.12.0-plus.12', rows: [['shape1224', 'sparkle', 'cats']] },
     { v: '2.12.0-plus.11', rows: [['evolveneed1223', 'sparkle', 'cats']] },
     { v: '2.12.0-plus.10', rows: [['forestar1223', 'sparkle', 'cats'], ['ears1223', 'paw', 'cats']] },
     { v: '2.12.0-plus.9', rows: [['starlight1223', 'sparkle', 'cats']] },
@@ -26071,6 +26072,7 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'wn.dangobelly1222.t': '경단 고양이의 배가 찹쌀떡처럼 하얘요', 'wn.dangobelly1222.d': '경단 고양이 세 단계 모두 배와 턱이 털색과 상관없이 찹쌀떡처럼 하얘져서, 초코 털 경단도 배가 잘 보여요',
       'wn.starlight1223.t': '별밤 고양이의 별 무늬가 검은 털에서도 보여요', 'wn.starlight1223.d': '별밤 고양이의 별 무늬가 털색과 상관없이 하얀 별빛이 되어, 기본 털색인 검정에서도 잘 보여요',
       'wn.forestar1223.t': '별밤 고양이의 이마 별이 눈을 가리지 않아요', 'wn.forestar1223.d': '별밤 고양이의 이마 별이 작아져서 정수리에만 있어요. 전에는 눈 높이까지 내려와 검정 털의 노란 눈과 한 덩이로 보였고, 곁눈질하면 눈을 덮었어요',
+      'wn.shape1224.t': '일곱 품종의 진화 모습이 바뀌었어요', 'wn.shape1224.d': '새싹 · 종달새 · 아기용 · 별가루 · 올빼미 · 모래시계 · 경단 고양이의 진화 모습을 다시 그렸어요. 이제 진화하면 코스튬에도 있는 물건이 붙는 게 아니라 고양이 몸이 바뀌어서, 날개 · 후광 같은 코스튬을 입어도 겹치지 않아요. 두 단계는 이름이 바뀌었고, 1단계 새싹 고양이도 달라졌어요. 새 모습은 고양이가 진화하면 볼 수 있어요',
       'wn.evolveneed1223.t': '진화 조건이 쉬워졌어요', 'wn.evolveneed1223.d': '모든 품종이 더 낮은 레벨에서 진화해요 (2단계 Lv.10~12, 3단계 Lv.25~30). 글자는 2단계에 전의 40%, 3단계에 30%만 있으면 되고, 링크 · 이은 카드 · 쓴 날 · 밤에 쓴 날 · 아침에 쓴 날 · 집중 세션은 절반이면 돼요. 이미 새 조건을 채운 고양이는 바로 진화해요',
       'wn.ears1223.t': '졸거나 배고플 때도 귀가 보여요', 'wn.ears1223.d': '꾸벅꾸벅 졸 때 · 배고플 때 · 잘 때 귀를 통째로 한 칸 내리던 탓에, 둥근 귀 · 작은 세모 귀 · 접힌 귀는 머리에 묻혀 사라지고 뾰족 귀는 점 하나만 남았어요. 이제는 높은 귀만 끝을 접고 낮은 귀는 그대로라서, 몸을 말고 잘 때도 귀가 보여요',
       'wn.zoomies1222.t': '우다다 할 때 꼬리가 잘리지 않아요', 'wn.zoomies1222.d': '우다다 할 때 고양이가 화면 끝에 닿을 때까지만 달려서, 불꽃 바람의 갈라진 꼬리 · 날개 · 나비 · 옷이 더는 잘리지 않아요. 몸이 넓은 고양이는 조금 덜 달려요',
@@ -26206,6 +26208,7 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'wn.dangobelly1222.t': 'The Dango cat\'s belly is mochi white', 'wn.dangobelly1222.d': 'In all three stages the Dango cat\'s belly and chin are now mochi white on every fur, so a chocolate Dango no longer looks all one color',
       'wn.starlight1223.t': 'The Stardust cat\'s star marks show on black fur', 'wn.starlight1223.d': 'The Stardust cat\'s star marks are now starlight white on every fur, so they show on black, its default fur',
       'wn.forestar1223.t': 'The Stardust cat\'s forehead star no longer covers its eyes', 'wn.forestar1223.d': 'The Stardust cat\'s forehead star is smaller and stays on top of the head. It used to reach down to the eyes, blending into the yellow eyes on black fur and covering one when the cat glanced aside',
+      'wn.shape1224.t': 'Seven breeds evolve into new shapes', 'wn.shape1224.d': 'The evolved forms of the Sprout, Lark, Dragonling, Stardust, Owl, Hourglass and Dango cats are redrawn. Evolving now changes the cat itself instead of adding something a costume also adds, so wings, halos and other costumes no longer double up. Two stages have new names, and the stage-1 Sprout cat changed too. You will see the new forms when your cat evolves',
       'wn.evolveneed1223.t': 'Evolving takes less', 'wn.evolveneed1223.d': 'Every breed evolves at a lower level (Lv.10–12 for stage 2, Lv.25–30 for stage 3). Stage 2 needs 40% of the chars it used to and stage 3 needs 30%; links, connections, writing days, late nights, early mornings and focus sessions are halved. A cat that already meets the new conditions evolves right away',
       'wn.ears1223.t': 'Ears stay visible when a cat is sleepy or hungry', 'wn.ears1223.d': 'A sleepy, hungry or sleeping cat used to lower its ears by a whole row, so round, small and folded ears sank into the head and pointy ears shrank to a dot. Now tall ears only fold their tips and short ears stay put, so cats curled up asleep show their ears too',
       'wn.zoomies1222.t': 'Zoomies stay on screen', 'wn.zoomies1222.d': 'During zoomies the cat only runs until it touches the edge, so the Blaze gale\'s forked tail, wings, the butterfly and clothes are no longer cut off. Wide cats run a little less far',
@@ -26341,6 +26344,7 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'wn.dangobelly1222.t': '糰子貓的肚子變成麻糬白', 'wn.dangobelly1222.d': '糰子貓三個階段的肚子和下巴都改成麻糬般的白色，不管什麼毛色都看得清楚，巧克力色的糰子貓不再整隻同一個顏色',
       'wn.starlight1223.t': '星塵貓的星星記號在黑毛上也看得見', 'wn.starlight1223.d': '星塵貓的星星記號不管什麼毛色都改成白色星光，預設的黑毛也看得清楚',
       'wn.forestar1223.t': '星塵貓的額頭星星不再擋住眼睛', 'wn.forestar1223.d': '星塵貓額頭的星星縮小了，只在頭頂。以前星星一直長到眼睛旁邊，黑毛的黃眼睛和星星連成一塊，往旁邊看時還會蓋住眼睛',
+      'wn.shape1224.t': '七個品種的進化外型重畫了', 'wn.shape1224.d': '芽芽貓、雲雀貓、幼龍貓、星塵貓、夜梟貓、沙漏貓、糰子貓進化後的樣子重畫了。現在進化變的是貓的身體本身，不再是多一件服裝裡也有的東西，所以穿上翅膀、光環這類服裝不會再重複。有兩個階段換了名字，一階的芽芽貓也跟著變了。新的樣子等你的貓進化就看得到',
       'wn.evolveneed1223.t': '進化條件放寬了', 'wn.evolveneed1223.d': '所有品種進化需要的等級都降低了（二階 Lv.10–12，三階 Lv.25–30）。字數二階只要原本的 40%、三階只要 30%，連結、串連、寫作天數、深夜寫作天數、早晨寫作天數和專注時段都減半。已經達到新條件的貓會馬上進化',
       'wn.ears1223.t': '打盹和肚子餓時耳朵不會再不見', 'wn.ears1223.d': '貓打盹、肚子餓和睡著時，原本會把整個耳朵往下壓一格，圓耳、小三角耳和折耳就陷進頭裡不見，尖耳也只剩一個點。現在高的耳朵只折下耳尖，矮的耳朵維持原樣，捲成一團睡覺的貓也看得到耳朵',
       'wn.zoomies1222.t': '跑酷暴走不會再切到尾巴', 'wn.zoomies1222.d': '跑酷暴走時，貓只跑到碰到畫面邊緣為止，烈焰疾風貓的分岔尾、翅膀、蝴蝶背飾和衣服都不會再被切掉。身形寬的貓跑的距離會短一點',
@@ -26476,6 +26480,7 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'wn.dangobelly1222.t': 'У кота-данго белое брюшко, как моти', 'wn.dangobelly1222.d': 'На всех трёх стадиях брюшко и подбородок кота-данго теперь белые, как моти, при любом окрасе, так что шоколадный данго больше не сливается в один цвет',
       'wn.starlight1223.t': 'Звёзды звёздного кота видны и на чёрной шерсти', 'wn.starlight1223.d': 'Звёзды звёздного кота теперь белые, как звёздный свет, при любом окрасе, так что они видны и на чёрной шерсти по умолчанию',
       'wn.forestar1223.t': 'Звезда на лбу звёздного кота больше не закрывает глаза', 'wn.forestar1223.d': 'Звезда на лбу звёздного кота стала меньше и держится на макушке. Раньше она доходила до глаз, на чёрной шерсти сливалась с жёлтыми глазами и закрывала глаз, когда кот косился в сторону',
+      'wn.shape1224.t': 'Семь пород эволюционируют в новые формы', 'wn.shape1224.d': 'Облики эволюции ростка, жаворонка, дракончика, звёздной кошки, совы, песочной кошки и кота-данго перерисованы. Теперь при эволюции меняется сама кошка, а не добавляется то, что есть и среди костюмов, поэтому крылья, нимбы и другие костюмы больше не дублируются. У двух стадий новые имена, изменилась и кошка-росток первой стадии. Новые облики увидите, когда ваша кошка эволюционирует',
       'wn.evolveneed1223.t': 'Эволюция стала проще', 'wn.evolveneed1223.d': 'Все породы эволюционируют на более низком уровне (2-я стадия — ур. 10–12, 3-я — ур. 25–30). Для 2-й стадии нужно 40% прежних символов, для 3-й — 30%; ссылок, связей, дней письма, поздних вечеров, ранних утр и сеансов концентрации нужно вдвое меньше. Кот, который уже выполнил новые условия, эволюционирует сразу',
       'wn.ears1223.t': 'Уши не пропадают, когда кот сонный или голодный', 'wn.ears1223.d': 'Сонный, голодный или спящий кот раньше опускал уши на целый ряд, и круглые, маленькие и сложенные уши тонули в голове, а остренькие превращались в точку. Теперь высокие уши только загибают кончики, низкие остаются на месте, и у котов, спящих клубочком, уши тоже видны',
       'wn.zoomies1222.t': 'Беготня больше не обрезает хвост', 'wn.zoomies1222.d': 'Когда кошка носится как угорелая, она бежит только до края окна, поэтому раздвоенный хвост огненного вихря, крылья, бабочка и одежда больше не обрезаются. Широкие кошки пробегают чуть меньше',
@@ -43282,6 +43287,7 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
   if (!I) return;
   I.NEWS = [
     // [Plus] 포크 릴리스는 '<상류>-plus.N' 으로 넣는다. 글은 i18n-plus.js 에
+    { v: '2.12.0-plus.12', rows: [['shape1224', 'sparkle', 'cats']] },
     { v: '2.12.0-plus.11', rows: [['evolveneed1223', 'sparkle', 'cats']] },
     { v: '2.12.0-plus.10', rows: [['forestar1223', 'sparkle', 'cats'], ['ears1223', 'paw', 'cats']] },
     { v: '2.12.0-plus.9', rows: [['starlight1223', 'sparkle', 'cats']] },
@@ -43539,6 +43545,7 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'wn.dangobelly1222.t': '경단 고양이의 배가 찹쌀떡처럼 하얘요', 'wn.dangobelly1222.d': '경단 고양이 세 단계 모두 배와 턱이 털색과 상관없이 찹쌀떡처럼 하얘져서, 초코 털 경단도 배가 잘 보여요',
       'wn.starlight1223.t': '별밤 고양이의 별 무늬가 검은 털에서도 보여요', 'wn.starlight1223.d': '별밤 고양이의 별 무늬가 털색과 상관없이 하얀 별빛이 되어, 기본 털색인 검정에서도 잘 보여요',
       'wn.forestar1223.t': '별밤 고양이의 이마 별이 눈을 가리지 않아요', 'wn.forestar1223.d': '별밤 고양이의 이마 별이 작아져서 정수리에만 있어요. 전에는 눈 높이까지 내려와 검정 털의 노란 눈과 한 덩이로 보였고, 곁눈질하면 눈을 덮었어요',
+      'wn.shape1224.t': '일곱 품종의 진화 모습이 바뀌었어요', 'wn.shape1224.d': '새싹 · 종달새 · 아기용 · 별가루 · 올빼미 · 모래시계 · 경단 고양이의 진화 모습을 다시 그렸어요. 이제 진화하면 코스튬에도 있는 물건이 붙는 게 아니라 고양이 몸이 바뀌어서, 날개 · 후광 같은 코스튬을 입어도 겹치지 않아요. 두 단계는 이름이 바뀌었고, 1단계 새싹 고양이도 달라졌어요. 새 모습은 고양이가 진화하면 볼 수 있어요',
       'wn.evolveneed1223.t': '진화 조건이 쉬워졌어요', 'wn.evolveneed1223.d': '모든 품종이 더 낮은 레벨에서 진화해요 (2단계 Lv.10~12, 3단계 Lv.25~30). 글자는 2단계에 전의 40%, 3단계에 30%만 있으면 되고, 링크 · 이은 카드 · 쓴 날 · 밤에 쓴 날 · 아침에 쓴 날 · 집중 세션은 절반이면 돼요. 이미 새 조건을 채운 고양이는 바로 진화해요',
       'wn.ears1223.t': '졸거나 배고플 때도 귀가 보여요', 'wn.ears1223.d': '꾸벅꾸벅 졸 때 · 배고플 때 · 잘 때 귀를 통째로 한 칸 내리던 탓에, 둥근 귀 · 작은 세모 귀 · 접힌 귀는 머리에 묻혀 사라지고 뾰족 귀는 점 하나만 남았어요. 이제는 높은 귀만 끝을 접고 낮은 귀는 그대로라서, 몸을 말고 잘 때도 귀가 보여요',
       'wn.zoomies1222.t': '우다다 할 때 꼬리가 잘리지 않아요', 'wn.zoomies1222.d': '우다다 할 때 고양이가 화면 끝에 닿을 때까지만 달려서, 불꽃 바람의 갈라진 꼬리 · 날개 · 나비 · 옷이 더는 잘리지 않아요. 몸이 넓은 고양이는 조금 덜 달려요',
@@ -43674,6 +43681,7 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'wn.dangobelly1222.t': 'The Dango cat\'s belly is mochi white', 'wn.dangobelly1222.d': 'In all three stages the Dango cat\'s belly and chin are now mochi white on every fur, so a chocolate Dango no longer looks all one color',
       'wn.starlight1223.t': 'The Stardust cat\'s star marks show on black fur', 'wn.starlight1223.d': 'The Stardust cat\'s star marks are now starlight white on every fur, so they show on black, its default fur',
       'wn.forestar1223.t': 'The Stardust cat\'s forehead star no longer covers its eyes', 'wn.forestar1223.d': 'The Stardust cat\'s forehead star is smaller and stays on top of the head. It used to reach down to the eyes, blending into the yellow eyes on black fur and covering one when the cat glanced aside',
+      'wn.shape1224.t': 'Seven breeds evolve into new shapes', 'wn.shape1224.d': 'The evolved forms of the Sprout, Lark, Dragonling, Stardust, Owl, Hourglass and Dango cats are redrawn. Evolving now changes the cat itself instead of adding something a costume also adds, so wings, halos and other costumes no longer double up. Two stages have new names, and the stage-1 Sprout cat changed too. You will see the new forms when your cat evolves',
       'wn.evolveneed1223.t': 'Evolving takes less', 'wn.evolveneed1223.d': 'Every breed evolves at a lower level (Lv.10–12 for stage 2, Lv.25–30 for stage 3). Stage 2 needs 40% of the chars it used to and stage 3 needs 30%; links, connections, writing days, late nights, early mornings and focus sessions are halved. A cat that already meets the new conditions evolves right away',
       'wn.ears1223.t': 'Ears stay visible when a cat is sleepy or hungry', 'wn.ears1223.d': 'A sleepy, hungry or sleeping cat used to lower its ears by a whole row, so round, small and folded ears sank into the head and pointy ears shrank to a dot. Now tall ears only fold their tips and short ears stay put, so cats curled up asleep show their ears too',
       'wn.zoomies1222.t': 'Zoomies stay on screen', 'wn.zoomies1222.d': 'During zoomies the cat only runs until it touches the edge, so the Blaze gale\'s forked tail, wings, the butterfly and clothes are no longer cut off. Wide cats run a little less far',
@@ -43809,6 +43817,7 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'wn.dangobelly1222.t': '糰子貓的肚子變成麻糬白', 'wn.dangobelly1222.d': '糰子貓三個階段的肚子和下巴都改成麻糬般的白色，不管什麼毛色都看得清楚，巧克力色的糰子貓不再整隻同一個顏色',
       'wn.starlight1223.t': '星塵貓的星星記號在黑毛上也看得見', 'wn.starlight1223.d': '星塵貓的星星記號不管什麼毛色都改成白色星光，預設的黑毛也看得清楚',
       'wn.forestar1223.t': '星塵貓的額頭星星不再擋住眼睛', 'wn.forestar1223.d': '星塵貓額頭的星星縮小了，只在頭頂。以前星星一直長到眼睛旁邊，黑毛的黃眼睛和星星連成一塊，往旁邊看時還會蓋住眼睛',
+      'wn.shape1224.t': '七個品種的進化外型重畫了', 'wn.shape1224.d': '芽芽貓、雲雀貓、幼龍貓、星塵貓、夜梟貓、沙漏貓、糰子貓進化後的樣子重畫了。現在進化變的是貓的身體本身，不再是多一件服裝裡也有的東西，所以穿上翅膀、光環這類服裝不會再重複。有兩個階段換了名字，一階的芽芽貓也跟著變了。新的樣子等你的貓進化就看得到',
       'wn.evolveneed1223.t': '進化條件放寬了', 'wn.evolveneed1223.d': '所有品種進化需要的等級都降低了（二階 Lv.10–12，三階 Lv.25–30）。字數二階只要原本的 40%、三階只要 30%，連結、串連、寫作天數、深夜寫作天數、早晨寫作天數和專注時段都減半。已經達到新條件的貓會馬上進化',
       'wn.ears1223.t': '打盹和肚子餓時耳朵不會再不見', 'wn.ears1223.d': '貓打盹、肚子餓和睡著時，原本會把整個耳朵往下壓一格，圓耳、小三角耳和折耳就陷進頭裡不見，尖耳也只剩一個點。現在高的耳朵只折下耳尖，矮的耳朵維持原樣，捲成一團睡覺的貓也看得到耳朵',
       'wn.zoomies1222.t': '跑酷暴走不會再切到尾巴', 'wn.zoomies1222.d': '跑酷暴走時，貓只跑到碰到畫面邊緣為止，烈焰疾風貓的分岔尾、翅膀、蝴蝶背飾和衣服都不會再被切掉。身形寬的貓跑的距離會短一點',
@@ -43944,6 +43953,7 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'wn.dangobelly1222.t': 'У кота-данго белое брюшко, как моти', 'wn.dangobelly1222.d': 'На всех трёх стадиях брюшко и подбородок кота-данго теперь белые, как моти, при любом окрасе, так что шоколадный данго больше не сливается в один цвет',
       'wn.starlight1223.t': 'Звёзды звёздного кота видны и на чёрной шерсти', 'wn.starlight1223.d': 'Звёзды звёздного кота теперь белые, как звёздный свет, при любом окрасе, так что они видны и на чёрной шерсти по умолчанию',
       'wn.forestar1223.t': 'Звезда на лбу звёздного кота больше не закрывает глаза', 'wn.forestar1223.d': 'Звезда на лбу звёздного кота стала меньше и держится на макушке. Раньше она доходила до глаз, на чёрной шерсти сливалась с жёлтыми глазами и закрывала глаз, когда кот косился в сторону',
+      'wn.shape1224.t': 'Семь пород эволюционируют в новые формы', 'wn.shape1224.d': 'Облики эволюции ростка, жаворонка, дракончика, звёздной кошки, совы, песочной кошки и кота-данго перерисованы. Теперь при эволюции меняется сама кошка, а не добавляется то, что есть и среди костюмов, поэтому крылья, нимбы и другие костюмы больше не дублируются. У двух стадий новые имена, изменилась и кошка-росток первой стадии. Новые облики увидите, когда ваша кошка эволюционирует',
       'wn.evolveneed1223.t': 'Эволюция стала проще', 'wn.evolveneed1223.d': 'Все породы эволюционируют на более низком уровне (2-я стадия — ур. 10–12, 3-я — ур. 25–30). Для 2-й стадии нужно 40% прежних символов, для 3-й — 30%; ссылок, связей, дней письма, поздних вечеров, ранних утр и сеансов концентрации нужно вдвое меньше. Кот, который уже выполнил новые условия, эволюционирует сразу',
       'wn.ears1223.t': 'Уши не пропадают, когда кот сонный или голодный', 'wn.ears1223.d': 'Сонный, голодный или спящий кот раньше опускал уши на целый ряд, и круглые, маленькие и сложенные уши тонули в голове, а остренькие превращались в точку. Теперь высокие уши только загибают кончики, низкие остаются на месте, и у котов, спящих клубочком, уши тоже видны',
       'wn.zoomies1222.t': 'Беготня больше не обрезает хвост', 'wn.zoomies1222.d': 'Когда кошка носится как угорелая, она бежит только до края окна, поэтому раздвоенный хвост огненного вихря, крылья, бабочка и одежда больше не обрезаются. Широкие кошки пробегают чуть меньше',
