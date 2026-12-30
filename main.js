@@ -883,14 +883,14 @@ const BREEDS = [
       { key: 'tide3', need: { level: 25, chars: 54_000 } },
     ],
   },
-  // 톱니: 안테나와 볼트. 링크를 정리하고 복습을 맞히면 자란다
+  // 톱니: 안테나와 볼트. 링크를 정리하고 꾸준히 쓰면 자란다 (2026-12-31: 이은 카드 → 쓴 날, 치즈와 같은 이유)
   {
     key: 'gear', rarity: 'common', fur: 'cream', ears: 'tnr', meet: ['tidy3', 'tidy8', 'tidy15', 'allClear'],
     vary: { fur: ['cream', 'silver', 'gray'], ears: ['tnr', 'darktip'], tail: ['long'] },
     stages: [
       { key: 'gear', need: { level: 1 } },
-      { key: 'gear2', need: { level: 10, links: 6, correct: 13 } },
-      { key: 'gear3', need: { level: 25, links: 20, correct: 60 } },
+      { key: 'gear2', need: { level: 10, links: 6, days: 4 } },
+      { key: 'gear3', need: { level: 25, links: 20, days: 15 } },
     ],
   },
   // 아기용 (귀함): 작은 뿔, 화살촉 꼬리. 오래 꾸준히 많이 써야 자란다
