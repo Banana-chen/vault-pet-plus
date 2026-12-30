@@ -7,7 +7,7 @@
 const STAGES = [
   { key: 'cat', name: '고양이', need: { level: 1, links: 0, correct: 0 } },
   { key: 'cat2', name: '공부 고양이', need: { level: 12, links: 5, correct: 10 } },
-  { key: 'cat3', name: '현자 고양이', need: { level: 30, links: 15, correct: 50 } },
+  { key: 'cat3', name: '현자 고양이', need: { level: 30, links: 15, days: 15 } },
 ];
 
 // 옛 인덱스(알0 아기1 어린이2 청소년3 어른4 / 아기0 청소년1 어른2) → 전부 0

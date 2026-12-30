@@ -399,16 +399,17 @@ test('breeds: 단계 전용 모션은 2단계부터 품종마다 있고, 이름�
 test('growth: 진화는 레벨 · 링크 · 맞힌 문제를 다 채워야 한다', () => {
   const usage = { totals: () => ({ c: 0, l: 0, n: 0, s: 0 }) };
   const xpLv = (lv) => 25 * (lv - 1) ** 2;
-  const g = (lv, links, correct) => growth.computeGrowth(0, usage, () => xpLv(lv), { links, correct });
+  const g = (lv, links, correct, days = 0) => growth.computeGrowth(0, usage, () => xpLv(lv), { links, correct, days });
   assert.strictEqual(g(11, 99, 99).stageIndex, 0, '레벨이 모자라다');
   assert.strictEqual(g(12, 4, 10).stageIndex, 0, '링크가 모자라다');
   assert.strictEqual(g(12, 5, 9).stageIndex, 0, '맞힌 문제가 모자라다');
   assert.strictEqual(g(12, 5, 10).stageIndex, 1);
-  assert.strictEqual(g(30, 15, 50).stageIndex, 2);
-  assert.strictEqual(g(80, 14, 999).stageIndex, 1);
+  assert.strictEqual(g(30, 15, 50).stageIndex, 1, '현자는 이은 카드가 아니라 쓴 날을 본다');
+  assert.strictEqual(g(30, 15, 0, 15).stageIndex, 2);
+  assert.strictEqual(g(80, 14, 999, 99).stageIndex, 1);
   const n = g(12, 5, 10).nextNeed;
-  assert.deepStrictEqual(n, { level: 30, links: 15, correct: 50 });
-  assert.strictEqual(g(30, 15, 50).nextNeed, null);
+  assert.deepStrictEqual(n, { level: 30, links: 15, days: 15 });
+  assert.strictEqual(g(30, 15, 0, 15).nextNeed, null);
   assert.strictEqual(growth.computeGrowth(0, usage, () => 0).stageIndex, 0, '습관 자료가 없으면 첫 단계');
   assert.strictEqual(growth.computeGrowth(0, usage, () => xpLv(12), { links: 0, correct: 0, floor: 1 }).stageIndex, 1, '링크를 지워도 퇴화하지 않는다');
 });

@@ -782,12 +782,13 @@ const { TAIL_SHAPES, FURS } = require('./growth');
 
 const BREEDS = [
   // 처음 고양이. 진화 조건은 core/growth.js 의 STAGES 와 같다
+  // 2026-12-31: 현자는 이은 카드 대신 쓴 날. 링크와 이은 카드가 같은 걸 두 번 세는 것처럼 보여서
   {
     key: 'cheese', rarity: 'start', fur: 'cheese', ears: 'perk',
     stages: [
       { key: 'cat', need: { level: 1 } },
       { key: 'cat2', need: { level: 12, links: 5, correct: 10 } },
-      { key: 'cat3', need: { level: 30, links: 15, correct: 50 } },
+      { key: 'cat3', need: { level: 30, links: 15, days: 15 } },
     ],
   },
   // 경단: 동글동글 짧은 다리, 솜뭉치 꼬리. 글을 많이 쓰면 자란다
@@ -2581,7 +2582,7 @@ __defs["core/growth"] = function (module, exports, require) {
 const STAGES = [
   { key: 'cat', name: '고양이', need: { level: 1, links: 0, correct: 0 } },
   { key: 'cat2', name: '공부 고양이', need: { level: 12, links: 5, correct: 10 } },
-  { key: 'cat3', name: '현자 고양이', need: { level: 30, links: 15, correct: 50 } },
+  { key: 'cat3', name: '현자 고양이', need: { level: 30, links: 15, days: 15 } },
 ];
 
 // 옛 인덱스(알0 아기1 어린이2 청소년3 어른4 / 아기0 청소년1 어른2) → 전부 0
