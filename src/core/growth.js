@@ -6,7 +6,7 @@
 // [Plus] 진화 단계를 다시 늘렸다. 경험치만이 아니라 링크 수 · 복습에서 맞힌 수까지 채워야 다음 단계 (core/review.js)
 const STAGES = [
   { key: 'cat', name: '고양이', need: { level: 1, links: 0, correct: 0 } },
-  { key: 'cat2', name: '공부 고양이', need: { level: 12, links: 5, correct: 10 } },
+  { key: 'cat2', name: '공부 고양이', need: { level: 12, links: 5, days: 4 } },
   { key: 'cat3', name: '현자 고양이', need: { level: 30, links: 15, days: 15 } },
 ];
 
