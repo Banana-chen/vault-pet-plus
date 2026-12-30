@@ -10,6 +10,7 @@
   if (!I) return;
   I.NEWS = [
     // [Plus] 포크 릴리스는 '<상류>-plus.N' 으로 넣는다. 글은 i18n-plus.js 에
+    { v: '2.12.0-plus.17', rows: [['scholarneed1231', 'paw', 'cats']] },
     { v: '2.12.0-plus.16', rows: [['sageneed1231', 'paw', 'cats']] },
     { v: '2.12.0-plus.15', rows: [['cat2back1231', 'paw', 'cats']] },
     { v: '2.12.0-plus.14', rows: [['lines1230b', 'sparkle', 'cats']] },
