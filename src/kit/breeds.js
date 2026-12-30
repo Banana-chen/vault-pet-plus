@@ -373,10 +373,14 @@
     },
   );
 
-  /* ── 달리기: 바람 → 번개(이마의 번개 털 무늬 · 볼의 뾰족 털 · 번개 꼬리) → 불꽃(톱니 갈기 · 두 갈래 번개 꼬리 · 꼬리 끝의 불) ── */
+  /* ── 달리기: 바람(둥근 새끼 · 이마의 바람 결 · 끝이 밝은 뭉툭 꼬리) → 번개(날씬하고 다리가 긴 몸 · 이마 결이 번개 무늬로 · 귀 사이 번개 볏 · 볼 톱니 털 · 등 위로 솟는 번개 꼬리)
+   *          → 불꽃(어깨 넓은 큰 몸 · 가슴의 밝은 털 · 톱니 갈기 · 불꽃 볏 · 두 갈래 번개 꼬리 끝의 불) ──
+   * 2026-12-30: 포켓몬 3단 진화처럼. 1단계는 둥글고 단순하게 씨앗(이마 결 · 꼬리 끝 빛)만, 2단계는 호리호리하게 키가 크며 씨앗이 번개로 자라고, 3단계는 어깨가 넓어지고 갈기 · 불꽃으로 크게.
+   * 전엔 세 단계 몸이 같아 2단계는 조금 커진 1단계로 보였다 */
   const dash1 = body(
-    ['.OBBBSBSBSBBBO.', '.OBBBBBBBBBBBO.', '.OBBBBBBBBBBBO.', '.OBBBBBBBBBBBO.', '.OBBBBBBBBBBBO.', '.OBBBBBBBBBBBO.', '..OBBOOOOOBBO..', '..OBO.....OBO..', '..OBO.....OBO..', '..OO......OO...'],
-    { x: 13, y: 4, rows: ['.OO.', 'OBBO', '.OO.'] },
+    ['.OBBBBBLLBBBBO.', '.OBBBBLLBBBBBO.', '.OBBBBBBBBBBBO.', '.OBBBBBBBBBBBO.', '.OBBBBBBBBBBBO.', '.OBBBBBBBBBBBO.', '..OBBOOOOOBBO..', '..OBO.....OBO..', '..OBO.....OBO..', '..OO......OO...'],
+    // 뭉툭한 꼬리, 끝만 밝다 (번개 꼬리의 씨앗)
+    { x: 13, y: 3, rows: ['.OO.', 'OLLO', 'OBBO', '.OO.'] },
     { eye: { w: 2, h: 2, spread: 2, dy: 0 } },
   );
   function bolt(g, a) {
@@ -386,34 +390,45 @@
       this.px(x, a.neck - 1, GOLD);
     }
   }
-  function speedLines(g, a, t) {
-    const off = Math.floor(t * 8) % 3;
-    for (let k = 0; k < 3; k++) this.rect(a.left - 6 - off, a.neck - 4 + k * 2, 3, 1, 'rgba(255,255,255,0.7)');
-  }
   const dashBase = grow(dash1, null, bolt);
-  // 번개: 이마의 번개 무늬는 털 무늬(L)라 모자가 덮는다. 볼 옆으로 삐친 털, 번개 모양으로 꺾인 꼬리. 효과는 바람 줄 하나뿐
-  // 2026-12-22: 이마 무늬를 mark 로 찍어 모자 위에 떠 보였고, 몸 둘레로 튀는 전기가 옷 위에 찍혀서 걷어 냈다
+  // 이마의 번개 무늬는 털 무늬(L)라 모자가 덮는다 (2026-12-22: mark 로 찍으니 모자 위에 떠 보였다)
   const DASH_HEAD = ['.OBBBBBLLBBBBO.', '.OBBBBLLBBBBBO.', '.OBBBBBLBBBBBO.', '.OBBBBBBBBBBBO.'];
+  const flicker = (t) => (Math.floor(t * 6) % 3 ? GOLD : '#fff3a8');
+  // 번개: 몸이 호리호리해지고(허리가 좁고 다리가 두 마디 길다) 귀 사이로 번개 볏이 서고 볼 옆으로 톱니 털이 뻗는다. 전기 빛이라 금빛과 연노랑 사이에서 깜빡인다
+  const CREST = ['...O.', '..OYO', '.OYO.', 'OYYO.', '.OYYO', 'OYYYO'];
+  const TUFT = ['OO...', 'OYO..', 'OYYO.', '.OYYO', '..OOO'];
   const dash2 = form(
-    [...DASH_HEAD, 'OOBBBBBBBBBBBOO', '.OBBBBBBBBBBBO.', 'OOBBBBBBBBBBBOO', '..OBBBLLLBBBO..', '..OBBOOOOOBBO..', '..OBO.....OBO..', '..OO......OO...'],
-    // 번개 모양으로 꺾인 꼬리
-    { x: 13, y: 2, rows: ['....OO', '...OLO', '..OLO.', '.OLOOO', 'OLLLLO', 'OOOLO.', '..OBO.', '.OBO..', 'OBO...', 'OO....'] },
-    { mark: bolt, top: speedLines },
+    [...DASH_HEAD, '.OBBBBBBBBBBBO.', '.OBBBBBBBBBBBO.', '..OBBBBBBBBBO..', '...OBBLLLBBO...', '...OBOOOOOBO...', '...OBO...OBO...', '...OBO...OBO...', '...OO....OO....'],
+    // 등 위로 솟아 머리 높이까지 꺾이는 번개 꼬리
+    { x: 12, y: -1, rows: ['.....OO', '....OLO', '...OLO.', '..OLLO.', '.OLLOOO', 'OLLLLLO', 'OOOOLO.', '...OLO.', '...OBO.', '..OBO..', '.OBO...', 'OO.....'] },
+    {
+      back: awake(function (g, a, t) {
+        const m = { O: g.c.outline, Y: flicker(t) };
+        this.pattern(CREST, a.hx - 2, a.earTop - 4, m, false);
+        this.pattern(TUFT, a.left - 3, a.neck - 5, m, false);
+        this.pattern(mir(TUFT), a.right - 1, a.neck - 5, m, false);
+      }),
+      mark: bolt,
+    },
   );
-  // 불꽃: 번개 꼬리가 길어져 끝이 두 갈래로 갈라지고, 머리 양옆으로 톱니 같은 갈기(몸 뒤에 털색으로)가 자란다. 가슴의 밝은 털이 넓어지고 다리가 길다.
-  // 효과는 꼬리 끝의 불 하나뿐: 꼬리가 흔들리는 대로 따라간다 (g.tailTip)
+  // 불꽃: 어깨가 넓어져 몸이 머리보다 커지고 가슴에 밝은 털이 넓게 돋는다. 머리 양옆으로 톱니 갈기(털색), 귀 사이의 볏은 불꽃이 되고,
+  // 번개 꼬리는 길어져 끝이 두 갈래로 갈라지며 불이 붙는다. 불은 꼬리가 흔들리는 대로 따라간다 (g.tailTip)
   // 2026-12-22: 전엔 2단계 몸에 불 갈기 · 불 꼬리 · 발끝 불 · 불티를 얹은 모습이었고, 불 꼬리는 제자리에 붙은 그림이라 꼬리와 따로 놀았다
   const FIRE = { R: '#ff5a1f', Y: '#ffc23a', W: '#fff3c4' };
   const DASH_MANE = ['..OO', '.OLB', 'OLBB', 'OOOB', '.OLB', 'OLBB', 'OOOO'];
+  const FLAME_CREST = ['...O..', '..OYO.', '.OYRO.', '.OYROO', 'OYRRYO', '.OYRYO', 'OYRRRO', 'OYYYYO'];
   const dash3 = form(
-    [...DASH_HEAD, '.OBBBBBBBBBBBO.', '.OBBBBBBBBBBBO.', '.OBBBBBBBBBBBO.', '..OBBLLLLLBBO..', '..OBBOOOOOBBO..', '..OBO.....OBO..', '..OBO.....OBO..', '..OO......OO...'],
+    [...DASH_HEAD, 'OBBBBBBBBBBBBBO', 'OBBBBBBBBBBBBBO', 'OBBBLLLLLLLBBBO', '.OBBBLLLLLBBBO.', '.OBBOOOOOOOBBO.', '.OBBO.....OBBO.', '.OBBO.....OBBO.', '..OO.......OO..'],
     // 두 갈래 번개 꼬리: 엉덩이에서 옆으로 뻗어 갈기 바깥에서 솟고, 굵게 한 번 꺾여 끝이 갈라진다
     { x: 13, y: -3, rows: ['........OO.OO', '.......OLOOLO', '......OLLLLO.', '.....OLLLO...', '....OLLOOOOO.', '...OLLLLLLLO.', '...OOOOOLLO..', '......OLLO...', '......OBBO...', '......OBBO...', '.....OBBO....', '.....OBBO....', 'OOOOOBBO.....', 'OBBBBBO......', 'OOOOOO.......'] },
     {
-      back: awake(function (g, a) {
+      back: awake(function (g, a, t) {
         const m = { O: g.c.outline, B: g.c.body, L: g.c.light };
         this.pattern(DASH_MANE, a.left - 3, a.top + 1, m, false);
         this.pattern(mir(DASH_MANE), a.right, a.top + 1, m, false);
+        // 불꽃 볏: 가운데 붉은 불이 일렁인다
+        const f = Math.floor(t * 8) % 2 ? { O: g.c.outline, Y: FIRE.Y, R: FIRE.R } : { O: g.c.outline, Y: FIRE.W, R: FIRE.Y };
+        this.pattern(FLAME_CREST, a.hx - 3, a.earTop - 6, f, false);
       }),
       mark: bolt,
       top: awake(function (g, a, t) {
@@ -425,7 +440,6 @@
       }),
     },
   );
-
   /* ── 별밤 (귀함): 날씬한 허리 · 긴 다리 · 별 모양 끝의 가는 꼬리 · 이마 별 · 별가루
    *        → 은하(꼬리 끝이 소용돌이 은하로 말린다 · 가슴의 별 모양 흰 털 · 한 마디 긴 다리, 효과는 소용돌이 가운데의 반짝임)
    *        → 별빛(소용돌이가 한 바퀴 반으로 커져 귀 위로 솟고 · 어깨와 허리에서 별 끝 같은 흰 털이 뻗어 몸이 별 꼴 · 가슴 별 털이 넓어진다) ──
@@ -468,18 +482,30 @@
     for (const [dx, dy] of [[r, 0], [-r, 0], [0, r], [0, -r]]) this.px(c.x + dx, c.y + dy, '#ffffff', false);
   });
   const STAR_HEAD = ['.OBBBBBBBBBBBO.', '.OBBBBBBBBBBBO.', '.OBBBBBBBBBBBO.', '.OBBBBBBBBBBBO.'];
-  // 은하: 꼬리 끝이 한 바퀴 말린 소용돌이 은하가 되고, 가슴에 별 모양 흰 털(아래 두 끝은 다리로 이어진다)이 돋고, 다리가 한 마디 길어진다
+  // 은하: 호리호리하게 키가 큰다(다리가 두 마디 길다). 꼬리 끝이 한 바퀴 말린 소용돌이 은하가 되고, 가슴에 별 모양 흰 털(아래 두 끝은 다리로 이어진다)이 돋고, 볼 옆으로 성운 같은 흰 털 솜이 조금 날린다
+  // 2026-12-30: 포켓몬 3단 진화처럼 2단계는 가늘고 길게, 3단계는 넓고 크게. 전엔 가슴 별 털 · 소용돌이 꼬리뿐이라 1단계와 윤곽이 같았다 (색 조각만 달라 보였다)
+  const STAR_WISP = ['...OO', '.OOLL', 'OLlLL', '.OOOO'];
   const star2 = form(
-    [...STAR_HEAD, '..OBBBBLBBBBO..', '...OLLLLLLLO...', '....OLLLLLO....', '....OLOOOLO....', '....OBO.OBO....', '....OBO.OBO....', '.....OO.OO.....'],
+    [...STAR_HEAD, '..OBBBBLBBBBO..', '...OLLLLLLLO...', '....OLLLLLO....', '....OLOOOLO....', '....OBO.OBO....', '....OBO.OBO....', '....OBO.OBO....', '.....OO.OO.....'],
     { x: 12, y: -1, rows: ['....OOO..', '...OLLLO.', '..OLOOOLO', '..OLOLOLO', '..OLOOLLO', '..OLO.OO.', '..OLO....', '.OLO.....', 'OLO......', 'OO.......'] },
-    { light: WHITE, mark: marks(dust(8), foreStar, galaxy([[5, 3], [5, 1], [7, 3], [6, 4]])), top: coreFlash(5, 3, 2.8) },
+    {
+      light: WHITE,
+      back: awake(function (g, a, t) {
+        const m = { O: g.c.outline, L: WHITE, l: '#c9b8ff' }, y = a.neck - 4;
+        this.pattern(STAR_WISP, a.left - 4, y, m, false);
+        this.pattern(mir(STAR_WISP), a.right, y, m, false);
+        if (Math.sin(t * 2.4) > 0.2) { this.px(a.left - 3, y + 2, GOLD, false); this.px(a.right + 3, y + 2, GOLD, false); }
+      }),
+      mark: marks(dust(8), foreStar, galaxy([[5, 3], [5, 1], [7, 3], [6, 4]])),
+      top: coreFlash(5, 3, 2.8),
+    },
   );
-  // 별빛: 소용돌이가 한 바퀴 반으로 커져 귀 위로 솟고, 어깨와 허리에서 별 끝 같은 흰 털이 뾰족하게 뻗어 몸이 별 꼴이 된다 (머리가 위 꼭짓점).
-  // 가슴의 별 털이 어깨까지 넓어진다. 효과는 2단계처럼 소용돌이 가운데의 반짝임 하나 (더 자주)
+  // 별빛: 어깨가 넓어져 몸이 머리보다 커지고 가슴의 별 털이 어깨까지 넓어진다. 소용돌이가 한 바퀴 반으로 커져 귀 위로 솟고,
+  // 어깨와 허리에서 별 끝 같은 흰 털이 뾰족하게 뻗어 몸이 별 꼴이 된다 (머리가 위 꼭짓점). 효과는 2단계처럼 소용돌이 가운데의 반짝임 하나 (더 자주)
   // 2026-12-24: 전엔 등에서 돋은 은하빛 날개였다. 날개 코스튬과 겹쳐서 몸의 털이 별 끝으로 뻗게 바꿨다
   const STAR_POINT = ['OOOO......', 'OLLLOOO...', '.OLLLLLOO.', '..OOLLLLLL', '....OLLLLL', '....OLLLLL', '...OLLLLLO', '..OLLLOOO.', '..OOOO....'];
   const star3 = form(
-    [...STAR_HEAD, '..OBBBBLBBBBO..', '..OLLLLLLLLLO..', '...OLLLLLLLO...', '....OLLLLLO....', '....OLOOOLO....', '....OBO.OBO....', '....OBO.OBO....', '.....OO.OO.....'],
+    [...STAR_HEAD, 'OBBBBBBLBBBBBBO', 'OBBBLLLLLLLBBBO', '.OBBLLLLLLLBBO.', '..OBLLLLLLLBO..', '..OBLOOOOOLBO..', '..OBO.....OBO..', '..OBO.....OBO..', '...OO.....OO...'],
     { x: 12, y: -6, rows: ['....OOOOO..', '...OLLLLLO.', '..OLOOOOOLO', '..OLOLLLOLO', '..OLOLOLOLO', '..OLOLOLOLO', '..OLOLOOOLO', '..OLOLLLLO.', '..OLOOOOO..', '.OLO.......', 'OLO........', 'OO.........'] },
     {
       light: WHITE,
@@ -487,12 +513,12 @@
       back: awake(function (g, a, t) {
         // 별 끝 털: 끝마다 별가루가 깜빡인다
         const m = { O: g.c.outline, L: WHITE }, by = g.y0 + g.m.rows.length - 1 + g.grow, y = by - STAR_POINT.length + 1;
-        this.pattern(STAR_POINT, g.x0 - 3, y, m, false);
-        this.pattern(mir(STAR_POINT), g.x0 + 8, y, m, false);
+        this.pattern(STAR_POINT, g.x0 - 5, y, m, false);
+        this.pattern(mir(STAR_POINT), g.x0 + 10, y, m, false);
         for (const [dx, dy, k] of [[1, 1, 0], [3, 7, 1]]) {
           if (Math.sin(t * 2.2 + k * 2.1) < 0.3) continue;
-          this.px(g.x0 - 3 + dx, y + dy, GOLD, false);
-          this.px(g.x0 + 17 - dx, y + dy, GOLD, false);
+          this.px(g.x0 - 5 + dx, y + dy, GOLD, false);
+          this.px(g.x0 + 19 - dx, y + dy, GOLD, false);
         }
       }),
       mark: marks(dust(8), foreStar, galaxy([[6, 4], [6, 1], [9, 4], [7, 7], [5, 5]])),
