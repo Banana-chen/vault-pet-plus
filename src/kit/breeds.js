@@ -60,16 +60,29 @@
   // 잘 때(몸을 만다)는 큰 조각을 안 그린다
   const awake = (f) => function (g, a, t) { if (!a.curled) f.call(this, g, a, t); };
 
-  /* ── 치즈: 고양이 → 공부 고양이(호리호리하게 키가 큰 몸 · 이마 줄무늬가 볼과 옆구리로 번진다 · 서는 굵은 고리 꼬리)
+  /* ── 치즈: 고양이 → 공부 고양이(넓어진 머리 · 이마와 볼 · 옆구리의 줄무늬 · 가슴의 밝은 털 한 점 · 굵은 고리 꼬리 · 머리 옆 물음표)
    *          → 현자(어깨 넓은 큰 몸 · 볼에서 어깨 밖까지 하얗게 센 갈기 · 긴 흰 눈썹 · 머리 위까지 솟은 끝이 흰 고리 꼬리) ──
    * 2026-12-22: 전엔 목도리 · 귀 뒤 연필 → 수염 · 후광 · 줄무늬 도포였다. 앉은 몸 · 종 모양 도포로 바꿨다가 옷과 겹쳐 접었다
-   * 2026-12-30: 포켓몬 3단 진화처럼. 전엔 세 단계 몸이 같아 2단계는 줄무늬와 떠 있는 물음표, 3단계는 흰 털 조각으로만 달랐다.
-   * 1단계(처음 고양이)는 그대로 두고, 2단계는 가늘고 길게, 3단계는 넓고 크게. 물음표 · 도는 빛은 몸 밖의 물건이라 뺐다 */
+   * 2026-12-30: 3단계는 포켓몬 3단 진화처럼 어깨를 넓히고 도는 빛을 뺐다. 2단계도 홀쭉하게 바꿨었지만 책벌레와 똑같아 보여
+   * 원래 모습(줄무늬 + 물음표)으로 되돌렸다. 공부 고양이의 물음표는 이 품종의 얼굴이라 둔다 */
   const cheese1 = base;
-  // 공부 고양이: 다리가 두 마디 길어지고 허리가 잘록해지며, 이마 줄무늬가 볼 · 옆구리로 번진다. 굵은 고리 꼬리가 등 위로 선다
+  // 공부 고양이: 줄무늬가 생긴다. 넓어진 머리 · 이마와 볼 · 옆구리의 줄무늬 · 굵은 고리 꼬리. 머리 옆 물음표가 3초마다 느낌표가 된다.
+  // 2026-12-22: 물음표 꼬리 + 노트 그래프는 "1단계에 애니메이션만 얹은 것"으로 보여서, 털 무늬와 머리 윤곽이 바뀌게 (미리보기 후보 B)
+  // 2026-12-30: 홀쭉한 3단 진화형으로 바꿨다가 책벌레와 똑같아 보여 원래 모습으로 되돌림. 가슴에 밝은 털 한 점만 더해 현자의 흰 가슴으로 이어지게
   const cheese2 = form(
-    ['.OBBBSBSBSBBBO.', 'OBBBBBSSSBBBBBO', 'OSBBBBBBBBBBBSO', 'OBBBBBBBBBBBBBO', '.OSSBBBBBBBSSO.', '..OBBBBBBBBBO..', '...OSBBBBBSO...', '...OBBBBBBBO...', '...OSSBBBSSO...', '...OBBOOOBBO...', '...OBO...OBO...', '....OO...OO....'],
-    { x: 12, y: -1, rows: ['.OOO.', 'OLLLO', 'OSSSO', 'OBBBO', 'OSSSO', 'OBBBO', 'OSSSO', 'OBBBO', 'OSSSO', 'OBBO.', '.OO..'] },
+    ['.OBBBSBSBSBBBO.', 'OBBBBBSSSBBBBBO', 'OBBBBBBBBBBBBBO', 'OSSBBBBBBBBBSSO', 'OBBBBBBBBBBBBBO', '.OSSBBBBBBBSSO.', '.OBBBBBLBBBBBO.', '.OSSBBLLLBBSSO.', '.OBBBBBLBBBBBO.', '.OBBOOBBOOBBOO.', '..OO..OO..OO...'],
+    { x: 13, y: 2, rows: ['.OOO.', 'OLLLO', 'OSSSO', 'OBBBO', 'OSSSO', 'OBBBO', 'OSSSO', 'OBBO.', '.OO..'] },
+    {
+      top: awake(function (g, a, t) {
+        // 머리 옆에 떠서 까딱이는 물음표. 3초마다 느낌표가 되며 반짝 (알았다!)
+        const p = (t % 3) / 3, x = a.right + 3;
+        if (p < 0.72) this.pattern(['XXX', '..X', '.XX', '...', '.X.'], x, a.top - 6 + (per(t, 1, 0.5) ? 0 : 1), { X: '#6f8bff' }, false);
+        else {
+          this.pattern(['.Y.', '.Y.', '.Y.', '...', '.Y.'], x, a.top - 6, { Y: GOLD }, false);
+          if (p < 0.85) this.pattern(['W...W', '.....', '.....', '.....', 'W...W'], x - 1, a.top - 6, { W: '#fff3a8' }, false);
+        }
+      }),
+    },
   );
   // 현자: 어깨가 넓어져 몸이 머리보다 커지고, 볼 갈기가 하얗게 세어 어깨 밖까지 뻗는다(몸 뒤에). 가슴으로 흰 털이 내려오고 흰 눈썹이 길다.
   // 끝이 하얀 굵은 고리 꼬리가 머리 위까지 솟는다
