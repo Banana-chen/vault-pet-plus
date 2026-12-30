@@ -1,5 +1,5 @@
 /*
- * Vault Pet 2.12.0-plus.17 — Obsidian plugin (built 2026-12-30)
+ * Vault Pet 2.12.0-plus.18 — Obsidian plugin (built 2026-12-30)
  * 옵시디언에 글을 쓸수록 자라는 도트 고양이. 소스: src/ (node scripts/build.js 로 이 파일을 만든다)
  * 비공식 팬메이드. Anthropic 과 관련이 없습니다.
  */
@@ -25816,6 +25816,7 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
   if (!I) return;
   I.NEWS = [
     // [Plus] 포크 릴리스는 '<상류>-plus.N' 으로 넣는다. 글은 i18n-plus.js 에
+    { v: '2.12.0-plus.18', rows: [['gearneed1231', 'paw', 'cats']] },
     { v: '2.12.0-plus.17', rows: [['scholarneed1231', 'paw', 'cats']] },
     { v: '2.12.0-plus.16', rows: [['sageneed1231', 'paw', 'cats']] },
     { v: '2.12.0-plus.15', rows: [['cat2back1231', 'paw', 'cats']] },
@@ -26084,6 +26085,7 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'wn.cat2back1231.t': '공부 고양이는 원래 모습으로', 'wn.cat2back1231.d': '홀쭉하게 바꾼 공부 고양이가 책벌레 고양이와 똑같아 보여서 원래 모습(넓은 머리 · 줄무늬 · 굵은 고리 꼬리 · 머리 옆 물음표)으로 되돌렸어요. 가슴에 밝은 털 한 점이 생겨 현자 고양이의 흰 가슴으로 이어져요',
       'wn.sageneed1231.t': '현자 고양이의 진화 조건이 바뀌었어요', 'wn.sageneed1231.d': '링크와 이은 카드가 같은 걸 두 번 세는 것처럼 보여서, 현자 고양이는 이제 Lv.30 · 링크 15 · 쓴 날 15일이면 돼요.',
       'wn.scholarneed1231.t': '공부 고양이의 진화 조건도 바뀌었어요', 'wn.scholarneed1231.d': '현자 고양이와 같은 이유로, 공부 고양이는 이제 Lv.12 · 링크 5 · 쓴 날 4일이면 돼요. 이은 카드는 치즈 고양이의 진화 조건에서 빠졌어요',
+      'wn.gearneed1231.t': '톱니 고양이의 진화 조건도 바뀌었어요', 'wn.gearneed1231.d': '치즈 고양이와 같은 이유로, 태엽 톱니는 Lv.10 · 링크 6 · 쓴 날 4일, 강철 톱니는 Lv.25 · 링크 20 · 쓴 날 15일이면 돼요. 이은 카드는 더 안 봐요',
       'wn.evolveneed1223.t': '진화 조건이 쉬워졌어요', 'wn.evolveneed1223.d': '모든 품종이 더 낮은 레벨에서 진화해요 (2단계 Lv.10~12, 3단계 Lv.25~30). 글자는 2단계에 전의 40%, 3단계에 30%만 있으면 되고, 링크 · 이은 카드 · 쓴 날 · 밤에 쓴 날 · 아침에 쓴 날 · 집중 세션은 절반이면 돼요. 이미 새 조건을 채운 고양이는 바로 진화해요',
       'wn.ears1223.t': '졸거나 배고플 때도 귀가 보여요', 'wn.ears1223.d': '꾸벅꾸벅 졸 때 · 배고플 때 · 잘 때 귀를 통째로 한 칸 내리던 탓에, 둥근 귀 · 작은 세모 귀 · 접힌 귀는 머리에 묻혀 사라지고 뾰족 귀는 점 하나만 남았어요. 이제는 높은 귀만 끝을 접고 낮은 귀는 그대로라서, 몸을 말고 잘 때도 귀가 보여요',
       'wn.zoomies1222.t': '우다다 할 때 꼬리가 잘리지 않아요', 'wn.zoomies1222.d': '우다다 할 때 고양이가 화면 끝에 닿을 때까지만 달려서, 불꽃 바람의 갈라진 꼬리 · 날개 · 나비 · 옷이 더는 잘리지 않아요. 몸이 넓은 고양이는 조금 덜 달려요',
@@ -26225,6 +26227,7 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'wn.cat2back1231.t': 'The Scholar cat is back to its old look', 'wn.cat2back1231.d': 'The lean Scholar cat looked identical to the Bookworm cat, so it is back to its original look: wide head, stripes, thick ring tail and the question mark beside its head. One small addition, a light patch on the chest that leads into the Sage cat\'s white chest',
       'wn.sageneed1231.t': 'The Sage cat\'s evolution needs changed', 'wn.sageneed1231.d': 'Links and connections read as the same thing counted twice, so the Sage cat now needs Lv.30, 15 links and 15 writing days.',
       'wn.scholarneed1231.t': 'The Scholar cat\'s evolution needs changed too', 'wn.scholarneed1231.d': 'For the same reason as the Sage cat, the Scholar cat now needs Lv.12, 5 links and 4 writing days. Connections are no longer part of the Cheese cat line\'s needs',
+      'wn.gearneed1231.t': 'The Gear cat\'s evolution needs changed too', 'wn.gearneed1231.d': 'For the same reason as the Cheese cat, the Clockwork gear now needs Lv.10, 6 links and 4 writing days, and the Mecha gear Lv.25, 20 links and 15 writing days. Connections no longer count',
       'wn.evolveneed1223.t': 'Evolving takes less', 'wn.evolveneed1223.d': 'Every breed evolves at a lower level (Lv.10–12 for stage 2, Lv.25–30 for stage 3). Stage 2 needs 40% of the chars it used to and stage 3 needs 30%; links, connections, writing days, late nights, early mornings and focus sessions are halved. A cat that already meets the new conditions evolves right away',
       'wn.ears1223.t': 'Ears stay visible when a cat is sleepy or hungry', 'wn.ears1223.d': 'A sleepy, hungry or sleeping cat used to lower its ears by a whole row, so round, small and folded ears sank into the head and pointy ears shrank to a dot. Now tall ears only fold their tips and short ears stay put, so cats curled up asleep show their ears too',
       'wn.zoomies1222.t': 'Zoomies stay on screen', 'wn.zoomies1222.d': 'During zoomies the cat only runs until it touches the edge, so the Blaze gale\'s forked tail, wings, the butterfly and clothes are no longer cut off. Wide cats run a little less far',
@@ -26366,6 +26369,7 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'wn.cat2back1231.t': '學習貓改回原本的樣子', 'wn.cat2back1231.d': '瘦高版的學習貓跟書卷貓看起來一模一樣，所以改回原本的寬頭、條紋、粗環尾和頭旁邊的問號。只加了一點：胸口一小塊淺色毛，接到賢者貓的白胸',
       'wn.sageneed1231.t': '賢者貓的進化條件改了', 'wn.sageneed1231.d': '連結和串連看起來是同一件事算兩次，所以賢者貓現在要 Lv.30、連結 15、寫作天數 15 天',
       'wn.scholarneed1231.t': '學習貓的進化條件也改了', 'wn.scholarneed1231.d': '跟賢者貓一樣的理由，學習貓現在要 Lv.12、連結 5、寫作天數 4 天。起司貓這條線的條件不再有串連',
+      'wn.gearneed1231.t': '齒輪貓的進化條件也改了', 'wn.gearneed1231.d': '跟起司貓一樣的理由，發條齒輪貓現在要 Lv.10、連結 6、寫作天數 4 天，機甲齒輪貓要 Lv.25、連結 20、寫作天數 15 天。不再看串連',
       'wn.evolveneed1223.t': '進化條件放寬了', 'wn.evolveneed1223.d': '所有品種進化需要的等級都降低了（二階 Lv.10–12，三階 Lv.25–30）。字數二階只要原本的 40%、三階只要 30%，連結、串連、寫作天數、深夜寫作天數、早晨寫作天數和專注時段都減半。已經達到新條件的貓會馬上進化',
       'wn.ears1223.t': '打盹和肚子餓時耳朵不會再不見', 'wn.ears1223.d': '貓打盹、肚子餓和睡著時，原本會把整個耳朵往下壓一格，圓耳、小三角耳和折耳就陷進頭裡不見，尖耳也只剩一個點。現在高的耳朵只折下耳尖，矮的耳朵維持原樣，捲成一團睡覺的貓也看得到耳朵',
       'wn.zoomies1222.t': '跑酷暴走不會再切到尾巴', 'wn.zoomies1222.d': '跑酷暴走時，貓只跑到碰到畫面邊緣為止，烈焰疾風貓的分岔尾、翅膀、蝴蝶背飾和衣服都不會再被切掉。身形寬的貓跑的距離會短一點',
@@ -26507,6 +26511,7 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'wn.cat2back1231.t': 'Кот-учёный снова прежний', 'wn.cat2back1231.d': 'Вытянутый кот-учёный выглядел точь-в-точь как кошка-книжница, поэтому он вернулся к прежнему виду: широкая голова, полоски, толстый хвост-кольцо и знак вопроса у головы. Одно маленькое дополнение: светлое пятно на груди, которое переходит в белую грудь кота-мудреца',
       'wn.sageneed1231.t': 'Условия эволюции кота-мудреца изменились', 'wn.sageneed1231.d': 'Ссылки и связи выглядели как одно и то же, посчитанное дважды, поэтому коту-мудрецу теперь нужны Lv.30, 15 ссылок и 15 дней письма.',
       'wn.scholarneed1231.t': 'Условия эволюции кота-учёного тоже изменились', 'wn.scholarneed1231.d': 'По той же причине, что и у кота-мудреца, коту-учёному теперь нужны Lv.12, 5 ссылок и 4 дня письма. Связи больше не входят в условия сырной линии',
+      'wn.gearneed1231.t': 'Условия эволюции кошки-шестерёнки тоже изменились', 'wn.gearneed1231.d': 'По той же причине, что и у сырной кошки, заводной шестерёнке теперь нужны Lv.10, 6 ссылок и 4 дня письма, а меха-шестерёнке Lv.25, 20 ссылок и 15 дней письма. Связи больше не считаются',
       'wn.evolveneed1223.t': 'Эволюция стала проще', 'wn.evolveneed1223.d': 'Все породы эволюционируют на более низком уровне (2-я стадия — ур. 10–12, 3-я — ур. 25–30). Для 2-й стадии нужно 40% прежних символов, для 3-й — 30%; ссылок, связей, дней письма, поздних вечеров, ранних утр и сеансов концентрации нужно вдвое меньше. Кот, который уже выполнил новые условия, эволюционирует сразу',
       'wn.ears1223.t': 'Уши не пропадают, когда кот сонный или голодный', 'wn.ears1223.d': 'Сонный, голодный или спящий кот раньше опускал уши на целый ряд, и круглые, маленькие и сложенные уши тонули в голове, а остренькие превращались в точку. Теперь высокие уши только загибают кончики, низкие остаются на месте, и у котов, спящих клубочком, уши тоже видны',
       'wn.zoomies1222.t': 'Беготня больше не обрезает хвост', 'wn.zoomies1222.d': 'Когда кошка носится как угорелая, она бежит только до края окна, поэтому раздвоенный хвост огненного вихря, крылья, бабочка и одежда больше не обрезаются. Широкие кошки пробегают чуть меньше',
@@ -43313,6 +43318,7 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
   if (!I) return;
   I.NEWS = [
     // [Plus] 포크 릴리스는 '<상류>-plus.N' 으로 넣는다. 글은 i18n-plus.js 에
+    { v: '2.12.0-plus.18', rows: [['gearneed1231', 'paw', 'cats']] },
     { v: '2.12.0-plus.17', rows: [['scholarneed1231', 'paw', 'cats']] },
     { v: '2.12.0-plus.16', rows: [['sageneed1231', 'paw', 'cats']] },
     { v: '2.12.0-plus.15', rows: [['cat2back1231', 'paw', 'cats']] },
@@ -43582,6 +43588,7 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'wn.cat2back1231.t': '공부 고양이는 원래 모습으로', 'wn.cat2back1231.d': '홀쭉하게 바꾼 공부 고양이가 책벌레 고양이와 똑같아 보여서 원래 모습(넓은 머리 · 줄무늬 · 굵은 고리 꼬리 · 머리 옆 물음표)으로 되돌렸어요. 가슴에 밝은 털 한 점이 생겨 현자 고양이의 흰 가슴으로 이어져요',
       'wn.sageneed1231.t': '현자 고양이의 진화 조건이 바뀌었어요', 'wn.sageneed1231.d': '링크와 이은 카드가 같은 걸 두 번 세는 것처럼 보여서, 현자 고양이는 이제 Lv.30 · 링크 15 · 쓴 날 15일이면 돼요.',
       'wn.scholarneed1231.t': '공부 고양이의 진화 조건도 바뀌었어요', 'wn.scholarneed1231.d': '현자 고양이와 같은 이유로, 공부 고양이는 이제 Lv.12 · 링크 5 · 쓴 날 4일이면 돼요. 이은 카드는 치즈 고양이의 진화 조건에서 빠졌어요',
+      'wn.gearneed1231.t': '톱니 고양이의 진화 조건도 바뀌었어요', 'wn.gearneed1231.d': '치즈 고양이와 같은 이유로, 태엽 톱니는 Lv.10 · 링크 6 · 쓴 날 4일, 강철 톱니는 Lv.25 · 링크 20 · 쓴 날 15일이면 돼요. 이은 카드는 더 안 봐요',
       'wn.evolveneed1223.t': '진화 조건이 쉬워졌어요', 'wn.evolveneed1223.d': '모든 품종이 더 낮은 레벨에서 진화해요 (2단계 Lv.10~12, 3단계 Lv.25~30). 글자는 2단계에 전의 40%, 3단계에 30%만 있으면 되고, 링크 · 이은 카드 · 쓴 날 · 밤에 쓴 날 · 아침에 쓴 날 · 집중 세션은 절반이면 돼요. 이미 새 조건을 채운 고양이는 바로 진화해요',
       'wn.ears1223.t': '졸거나 배고플 때도 귀가 보여요', 'wn.ears1223.d': '꾸벅꾸벅 졸 때 · 배고플 때 · 잘 때 귀를 통째로 한 칸 내리던 탓에, 둥근 귀 · 작은 세모 귀 · 접힌 귀는 머리에 묻혀 사라지고 뾰족 귀는 점 하나만 남았어요. 이제는 높은 귀만 끝을 접고 낮은 귀는 그대로라서, 몸을 말고 잘 때도 귀가 보여요',
       'wn.zoomies1222.t': '우다다 할 때 꼬리가 잘리지 않아요', 'wn.zoomies1222.d': '우다다 할 때 고양이가 화면 끝에 닿을 때까지만 달려서, 불꽃 바람의 갈라진 꼬리 · 날개 · 나비 · 옷이 더는 잘리지 않아요. 몸이 넓은 고양이는 조금 덜 달려요',
@@ -43723,6 +43730,7 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'wn.cat2back1231.t': 'The Scholar cat is back to its old look', 'wn.cat2back1231.d': 'The lean Scholar cat looked identical to the Bookworm cat, so it is back to its original look: wide head, stripes, thick ring tail and the question mark beside its head. One small addition, a light patch on the chest that leads into the Sage cat\'s white chest',
       'wn.sageneed1231.t': 'The Sage cat\'s evolution needs changed', 'wn.sageneed1231.d': 'Links and connections read as the same thing counted twice, so the Sage cat now needs Lv.30, 15 links and 15 writing days.',
       'wn.scholarneed1231.t': 'The Scholar cat\'s evolution needs changed too', 'wn.scholarneed1231.d': 'For the same reason as the Sage cat, the Scholar cat now needs Lv.12, 5 links and 4 writing days. Connections are no longer part of the Cheese cat line\'s needs',
+      'wn.gearneed1231.t': 'The Gear cat\'s evolution needs changed too', 'wn.gearneed1231.d': 'For the same reason as the Cheese cat, the Clockwork gear now needs Lv.10, 6 links and 4 writing days, and the Mecha gear Lv.25, 20 links and 15 writing days. Connections no longer count',
       'wn.evolveneed1223.t': 'Evolving takes less', 'wn.evolveneed1223.d': 'Every breed evolves at a lower level (Lv.10–12 for stage 2, Lv.25–30 for stage 3). Stage 2 needs 40% of the chars it used to and stage 3 needs 30%; links, connections, writing days, late nights, early mornings and focus sessions are halved. A cat that already meets the new conditions evolves right away',
       'wn.ears1223.t': 'Ears stay visible when a cat is sleepy or hungry', 'wn.ears1223.d': 'A sleepy, hungry or sleeping cat used to lower its ears by a whole row, so round, small and folded ears sank into the head and pointy ears shrank to a dot. Now tall ears only fold their tips and short ears stay put, so cats curled up asleep show their ears too',
       'wn.zoomies1222.t': 'Zoomies stay on screen', 'wn.zoomies1222.d': 'During zoomies the cat only runs until it touches the edge, so the Blaze gale\'s forked tail, wings, the butterfly and clothes are no longer cut off. Wide cats run a little less far',
@@ -43864,6 +43872,7 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'wn.cat2back1231.t': '學習貓改回原本的樣子', 'wn.cat2back1231.d': '瘦高版的學習貓跟書卷貓看起來一模一樣，所以改回原本的寬頭、條紋、粗環尾和頭旁邊的問號。只加了一點：胸口一小塊淺色毛，接到賢者貓的白胸',
       'wn.sageneed1231.t': '賢者貓的進化條件改了', 'wn.sageneed1231.d': '連結和串連看起來是同一件事算兩次，所以賢者貓現在要 Lv.30、連結 15、寫作天數 15 天',
       'wn.scholarneed1231.t': '學習貓的進化條件也改了', 'wn.scholarneed1231.d': '跟賢者貓一樣的理由，學習貓現在要 Lv.12、連結 5、寫作天數 4 天。起司貓這條線的條件不再有串連',
+      'wn.gearneed1231.t': '齒輪貓的進化條件也改了', 'wn.gearneed1231.d': '跟起司貓一樣的理由，發條齒輪貓現在要 Lv.10、連結 6、寫作天數 4 天，機甲齒輪貓要 Lv.25、連結 20、寫作天數 15 天。不再看串連',
       'wn.evolveneed1223.t': '進化條件放寬了', 'wn.evolveneed1223.d': '所有品種進化需要的等級都降低了（二階 Lv.10–12，三階 Lv.25–30）。字數二階只要原本的 40%、三階只要 30%，連結、串連、寫作天數、深夜寫作天數、早晨寫作天數和專注時段都減半。已經達到新條件的貓會馬上進化',
       'wn.ears1223.t': '打盹和肚子餓時耳朵不會再不見', 'wn.ears1223.d': '貓打盹、肚子餓和睡著時，原本會把整個耳朵往下壓一格，圓耳、小三角耳和折耳就陷進頭裡不見，尖耳也只剩一個點。現在高的耳朵只折下耳尖，矮的耳朵維持原樣，捲成一團睡覺的貓也看得到耳朵',
       'wn.zoomies1222.t': '跑酷暴走不會再切到尾巴', 'wn.zoomies1222.d': '跑酷暴走時，貓只跑到碰到畫面邊緣為止，烈焰疾風貓的分岔尾、翅膀、蝴蝶背飾和衣服都不會再被切掉。身形寬的貓跑的距離會短一點',
@@ -44005,6 +44014,7 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
       'wn.cat2back1231.t': 'Кот-учёный снова прежний', 'wn.cat2back1231.d': 'Вытянутый кот-учёный выглядел точь-в-точь как кошка-книжница, поэтому он вернулся к прежнему виду: широкая голова, полоски, толстый хвост-кольцо и знак вопроса у головы. Одно маленькое дополнение: светлое пятно на груди, которое переходит в белую грудь кота-мудреца',
       'wn.sageneed1231.t': 'Условия эволюции кота-мудреца изменились', 'wn.sageneed1231.d': 'Ссылки и связи выглядели как одно и то же, посчитанное дважды, поэтому коту-мудрецу теперь нужны Lv.30, 15 ссылок и 15 дней письма.',
       'wn.scholarneed1231.t': 'Условия эволюции кота-учёного тоже изменились', 'wn.scholarneed1231.d': 'По той же причине, что и у кота-мудреца, коту-учёному теперь нужны Lv.12, 5 ссылок и 4 дня письма. Связи больше не входят в условия сырной линии',
+      'wn.gearneed1231.t': 'Условия эволюции кошки-шестерёнки тоже изменились', 'wn.gearneed1231.d': 'По той же причине, что и у сырной кошки, заводной шестерёнке теперь нужны Lv.10, 6 ссылок и 4 дня письма, а меха-шестерёнке Lv.25, 20 ссылок и 15 дней письма. Связи больше не считаются',
       'wn.evolveneed1223.t': 'Эволюция стала проще', 'wn.evolveneed1223.d': 'Все породы эволюционируют на более низком уровне (2-я стадия — ур. 10–12, 3-я — ур. 25–30). Для 2-й стадии нужно 40% прежних символов, для 3-й — 30%; ссылок, связей, дней письма, поздних вечеров, ранних утр и сеансов концентрации нужно вдвое меньше. Кот, который уже выполнил новые условия, эволюционирует сразу',
       'wn.ears1223.t': 'Уши не пропадают, когда кот сонный или голодный', 'wn.ears1223.d': 'Сонный, голодный или спящий кот раньше опускал уши на целый ряд, и круглые, маленькие и сложенные уши тонули в голове, а остренькие превращались в точку. Теперь высокие уши только загибают кончики, низкие остаются на месте, и у котов, спящих клубочком, уши тоже видны',
       'wn.zoomies1222.t': 'Беготня больше не обрезает хвост', 'wn.zoomies1222.d': 'Когда кошка носится как угорелая, она бежит только до края окна, поэтому раздвоенный хвост огненного вихря, крылья, бабочка и одежда больше не обрезаются. Широкие кошки пробегают чуть меньше',
