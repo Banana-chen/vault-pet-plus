@@ -49737,37 +49737,30 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
   // 잘 때(몸을 만다)는 큰 조각을 안 그린다
   const awake = (f) => function (g, a, t) { if (!a.curled) f.call(this, g, a, t); };
 
-  /* ── 치즈: 고양이 → 공부 고양이(넓어진 머리 · 이마와 볼과 옆구리의 줄무늬 · 굵은 고리 꼬리 · 머리 옆 물음표가 느낌표로)
-   *          → 현자(하얗게 센 볼 갈기 · 가슴의 흰 수염 털 · 긴 흰 눈썹 · 머리 위까지 솟은 고리 꼬리) ──
-   * 2026-12-22: 전엔 목도리 · 귀 뒤 연필 → 수염 · 후광 · 줄무늬 도포였다. 앉은 몸 · 종 모양 도포로 바꿨다가 옷과 겹쳐 접었다:
-   * 두 단계 다 머리 윤곽과 털 무늬가 바뀐다. 몸통 폭은 1단계 그대로라 코스튬이 맞는다 */
+  /* ── 치즈: 고양이 → 공부 고양이(호리호리하게 키가 큰 몸 · 이마 줄무늬가 볼과 옆구리로 번진다 · 서는 굵은 고리 꼬리)
+   *          → 현자(어깨 넓은 큰 몸 · 볼에서 어깨 밖까지 하얗게 센 갈기 · 긴 흰 눈썹 · 머리 위까지 솟은 끝이 흰 고리 꼬리) ──
+   * 2026-12-22: 전엔 목도리 · 귀 뒤 연필 → 수염 · 후광 · 줄무늬 도포였다. 앉은 몸 · 종 모양 도포로 바꿨다가 옷과 겹쳐 접었다
+   * 2026-12-30: 포켓몬 3단 진화처럼. 전엔 세 단계 몸이 같아 2단계는 줄무늬와 떠 있는 물음표, 3단계는 흰 털 조각으로만 달랐다.
+   * 1단계(처음 고양이)는 그대로 두고, 2단계는 가늘고 길게, 3단계는 넓고 크게. 물음표 · 도는 빛은 몸 밖의 물건이라 뺐다 */
   const cheese1 = base;
-  // 공부 고양이: 줄무늬가 생긴다. 넓어진 머리 · 이마와 볼 · 옆구리의 줄무늬 · 굵은 고리 꼬리. 머리 옆 물음표가 3초마다 느낌표가 된다.
-  // 2026-12-22: 물음표 꼬리 + 노트 그래프는 "1단계에 애니메이션만 얹은 것"으로 보여서, 털 무늬와 머리 윤곽이 바뀌게 (미리보기 후보 B)
+  // 공부 고양이: 다리가 두 마디 길어지고 허리가 잘록해지며, 이마 줄무늬가 볼 · 옆구리로 번진다. 굵은 고리 꼬리가 등 위로 선다
   const cheese2 = form(
-    ['.OBBBSBSBSBBBO.', 'OBBBBBSSSBBBBBO', 'OBBBBBBBBBBBBBO', 'OSSBBBBBBBBBSSO', 'OBBBBBBBBBBBBBO', '.OSSBBBBBBBSSO.', '.OBBBBBBBBBBBO.', '.OSSBBBBBBBSSO.', '.OBBBBBBBBBBBO.', '.OBBOOBBOOBBOO.', '..OO..OO..OO...'],
-    { x: 13, y: 2, rows: ['.OOO.', 'OLLLO', 'OSSSO', 'OBBBO', 'OSSSO', 'OBBBO', 'OSSSO', 'OBBO.', '.OO..'] },
-    {
-      top: awake(function (g, a, t) {
-        // 머리 옆에 떠서 까딱이는 물음표. 3초마다 느낌표가 되며 반짝 (알았다!)
-        const p = (t % 3) / 3, x = a.right + 3;
-        if (p < 0.72) this.pattern(['XXX', '..X', '.XX', '...', '.X.'], x, a.top - 6 + (per(t, 1, 0.5) ? 0 : 1), { X: '#6f8bff' }, false);
-        else {
-          this.pattern(['.Y.', '.Y.', '.Y.', '...', '.Y.'], x, a.top - 6, { Y: GOLD }, false);
-          if (p < 0.85) this.pattern(['W...W', '.....', '.....', '.....', 'W...W'], x - 1, a.top - 6, { W: '#fff3a8' }, false);
-        }
-      }),
-    },
+    ['.OBBBSBSBSBBBO.', 'OBBBBBSSSBBBBBO', 'OSBBBBBBBBBBBSO', 'OBBBBBBBBBBBBBO', '.OSSBBBBBBBSSO.', '..OBBBBBBBBBO..', '...OSBBBBBSO...', '...OBBBBBBBO...', '...OSSBBBSSO...', '...OBBOOOBBO...', '...OBO...OBO...', '....OO...OO....'],
+    { x: 12, y: -1, rows: ['.OOO.', 'OLLLO', 'OSSSO', 'OBBBO', 'OSSSO', 'OBBBO', 'OSSSO', 'OBBBO', 'OSSSO', 'OBBO.', '.OO..'] },
   );
-  // 현자: 줄무늬가 이어지고, 볼 갈기가 하얗게 세어 아래로 뾰족하게 뻗고, 가슴으로 V자 흰 수염 털이 내려온다(몸의 털이라 옷이 덮는다).
-  // 끝이 하얀 굵은 고리 꼬리가 머리 위까지 솟고, 흰 눈썹이 길다. 효과는 도는 빛 하나뿐
-  // 2026-12-22: 보석 · 안개 · 옷 위로 드리우던 수염은 "얹은 물건"이라 걷어 내고 몸의 털로 바꿨다
+  // 현자: 어깨가 넓어져 몸이 머리보다 커지고, 볼 갈기가 하얗게 세어 어깨 밖까지 뻗는다(몸 뒤에). 가슴으로 흰 털이 내려오고 흰 눈썹이 길다.
+  // 끝이 하얀 굵은 고리 꼬리가 머리 위까지 솟는다
+  const SAGE_MANE = ['....OO', '...OLLL', '..OLLLL', '.OLLLLL', 'OLLLLLL', 'OLLLLLL', '.OLLLLL', '..OLLLL', '...OOOO'];
   const cheese3 = form(
-    ['.OBBBSBSBSBBBO.', 'OBBBBBSSSBBBBBO', 'OSSBBBBBBBBBSSO', 'OLLBBBBBBBBBLLO', 'OLLLBBBBBBBLLLO', 'OOLLLLBBBLLLLOO', '.OSSLLLLLLLSSO.', '.OBBBLLLLLBBBO.', '.OSSBBLLLBBSSO.', '.OBBBBBLBBBBBO.', '.OBBOOBBOOBBOO.', '..OO..OO..OO...'],
-    // 끝이 하얀 굵은 고리 꼬리
-    { x: 13, y: -1, rows: ['.OOO.', 'OLLLO', 'OLLLO', 'OLLLO', 'OSSSO', 'OBBBO', 'OSSSO', 'OBBBO', 'OSSSO', 'OBBBO', 'OSSSO', 'OBBBO', 'OBBO.', '.OO..'] },
+    ['.OBBBSBSBSBBBO.', 'OBBBBBSSSBBBBBO', 'OSBBBBBBBBBBBSO', 'OLLBBBBBBBBBLLO', 'OLLLBBBBBBBLLLO', 'OLLLLBBBBBLLLLO', 'OLLLLLBBBLLLLLO', '.OLLLLLLLLLLLO.', '.OBBLLLLLLLBBO.', '.OBBBBLLLBBBBO.', '.OBBOOBBBOOBBO.', '..OO..OOO..OO..'],
+    { x: 13, y: -2, rows: ['.OOO.', 'OLLLO', 'OLLLO', 'OLLLO', 'OSSSO', 'OBBBO', 'OSSSO', 'OBBBO', 'OSSSO', 'OBBBO', 'OSSSO', 'OBBBO', 'OBBO.', '.OO..'] },
     {
       sparkle: '#fffbe0',
+      back: awake(function (g, a) {
+        const m = { O: g.c.outline, L: WHITE }; // 센 털은 털색과 상관없이 희다
+        this.pattern(SAGE_MANE, a.left - 5, a.top + 2, m, false);
+        this.pattern(mir(SAGE_MANE), a.right - 1, a.top + 2, m, false);
+      }),
       mark: awake(function (g, a) {
         // 길게 늘어진 흰 눈썹
         const W = '#ffffff';
@@ -49778,7 +49771,6 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
         this.px(a.eyeR + a.ew + 1, a.ey - 1, W);
         this.px(a.eyeR + a.ew + 1, a.ey, W);
       }),
-      top: orbit('#9ff0ff', 3, 13, 1.1),
     },
   );
 
@@ -49861,10 +49853,10 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
     },
   );
 
-  /* ── 책벌레: 책벌레 → 먹물(볼의 책장 갈기 · 가슴의 글줄 무늬 · 두루마리 꼬리)
-   *            → 박사(어깨까지 내려온 책장 갈기 · 종이가 풀려 내려온 큰 두루마리 꼬리 · 머리 뒤를 도는 글자 셋) ──
+  /* ── 책벌레: 책벌레(안경 · 흰 배) → 먹물(호리호리하게 키가 큰 몸 · 볼의 책장 갈기 · 배의 글줄 무늬 · 서는 두루마리 꼬리)
+   *            → 박사(어깨 넓은 큰 몸 · 어깨 밖까지 겹겹이 쌓인 책장 갈기 · 종이가 풀려 내려온 큰 두루마리 꼬리) ──
    * 2026-12-22: 전엔 두루마리를 메고 붓 꼬리 → 콧수염 · 나비넥타이 · 떠 있는 책이었다. 몸 윤곽이 그대로라 코스튬처럼 보여서, 거미줄 · 올빼미처럼 몸 자체가 바뀌게.
-   * 두 단계 다 볼 윤곽과 털 무늬가 바뀐다. 몸통 폭은 1단계 그대로라 코스튬이 맞는다 */
+   * 2026-12-30: 포켓몬 3단 진화처럼. 전엔 세 단계 몸이 같아 볼 무늬와 머리 뒤를 도는 글자로만 달랐다. 2단계는 가늘고 길게, 3단계는 넓고 크게. 도는 글자는 몸 밖의 물건이라 뺐다 */
   const scholar1 = body(
     ['.OBBBBBBBBBBBO.', '.OBBBBBBBBBBBO.', '.OBBBBBBBBBBBO.', '.OBBBBBBBBBBBO.', '..OBBBBBBBBBO..', '..OBMMMMMMMBO..', '..OBMMMMMMMBO..', '..OBBMMMMMBBO..', '..OBBOOOOOBBO..', '.OOOO.....OOOO.'],
     { x: 13, y: 3, rows: ['.OO.', 'OBBO', 'OBBO', 'OBBO', 'OBBO', 'OBBO', '.OO.'] },
@@ -49884,31 +49876,27 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
   const scholarBase = grow(scholar1, null, glasses);
   const SCH_E = { eye: { w: 1, h: 2, spread: 2, dy: 0 } };
   const INK = '#2b3566';
-  // 먹물: 볼에 책장처럼 겹친 갈기(밝은 장 · 어두운 장), 가슴에 글줄 무늬, 꼬리는 끝에서 본 두루마리. 볼에 먹 얼룩 하나
-  // 2026-12-22: 붓 꼬리 + 먹 획은 "1단계에 애니메이션만 얹은 것"으로 보여서, 볼 윤곽과 털 무늬가 바뀌게 (미리보기 후보 A)
+  // 먹물: 다리가 두 마디 길어지고 허리가 잘록해진다. 볼에 책장처럼 겹친 갈기(밝은 장 · 어두운 장), 배에 글줄 무늬, 두루마리 꼬리가 등 위로 선다. 볼에 먹 얼룩 하나
   const scholar2 = form(
-    ['.OBBBBBBBBBBBO.', '.OBBBBBBBBBBBO.', 'OLBBBBBBBBBBBLO', 'OSLBBBBBBBBBLSO', 'OLOBBBBBBBBBOLO', '.OOBMMMMMMMBOO.', '..OBMSMSMSMBO..', '..OBMMMMMMMBO..', '..OBBSMSMSBBO..', '..OBBOOOOOBBO..', '.OOOO.....OOOO.'],
+    ['.OBBBBBBBBBBBO.', '.OBBBBBBBBBBBO.', 'OLBBBBBBBBBBBLO', 'OSLBBBBBBBBBLSO', 'OLOBBBBBBBBBOLO', '.OOBBBBBBBBBOO.', '...OBMMMMMBO...', '...OBMSMSMBO...', '...OBMMMMMBO...', '...OBBOOOBBO...', '...OBO...OBO...', '....OO...OO....'],
     // 두루마리 꼬리
-    { x: 13, y: 3, rows: ['.OOOO.', 'OLLLLO', 'OLSSLO', 'OLSLLO', 'OLLLLO', '.OOOO.', '.OBO..', 'OBO...', 'OO....'] },
+    { x: 12, y: 0, rows: ['.OOOO.', 'OLLLLO', 'OLSSLO', 'OLSLLO', 'OLLLLO', '.OOOO.', '..OBO.', '..OBO.', '.OBO..', 'OBO...', 'OO....'] },
     { ...SCH_E, mark: marks(glasses, awake(function (g, a) { this.pattern(['K.', 'KK'], a.left + 1, a.my, { K: INK }); })) },
   );
-  // 박사: 볼 갈기가 책장 더미처럼 겹겹이(밝은 장 · 어두운 장) 어깨까지 내려오고 가장자리가 삐죽삐죽하다. 가슴 글줄 무늬가 늘고,
-  // 꼬리는 종이가 풀려 내려온 큰 두루마리. 효과는 머리 뒤를 도는 글자 셋뿐
-  // 2026-12-22: 깃펜 꼬리 · 날아오르는 종이는 "얹은 물건"이라 걷어 내고 먹물 단계의 갈기 · 두루마리를 키웠다
-  const GLYPHS = [['XXX', 'X.X', 'XXX', 'X.X', 'X.X'], ['XX.', 'X.X', 'XX.', 'X.X', 'XX.'], ['.XX', 'X..', 'X..', 'X..', '.XX']];
+  // 박사: 어깨가 넓어져 몸이 머리보다 커지고, 볼 갈기가 책장 더미처럼 겹겹이(밝은 장 · 어두운 장) 어깨 밖까지 쌓인다(몸 뒤에). 배의 글줄 무늬가 늘고,
+  // 꼬리는 종이가 풀려 내려온 큰 두루마리
+  const PAGES = ['...OO', '..OLL', '.OLSL', 'OLSLL', 'OSLLL', 'OLSLL', 'OSLLL', '.OOOO'];
   const scholar3 = form(
-    ['.OBBBBBBBBBBBO.', 'OLOBBBBBBBBBOLO', '.OLSBBBBBBBSLO.', 'OLSLBBBBBBBLSLO', '.OLSBBBBBBBSLO.', 'OLSLMMMMMMMLSLO', '.OLSMSMSMSMSLO.', '..OLMMMMMMMLO..', '..OBMSMSMSMBO..', '..OBBMMMMMBBO..', '..OBBOOOOOBBO..', '.OOOO.....OOOO.'],
+    ['.OBBBBBBBBBBBO.', 'OLOBBBBBBBBBOLO', '.OLSBBBBBBBSLO.', 'OLSLBBBBBBBLSLO', 'OLSLBBBBBBBLSLO', 'OLSLMMMMMMMLSLO', 'OLSMMSMSMSMMSLO', '.OLMMMMMMMMMLO.', '.OBMMSMSMSMMBO.', '.OBBMMMMMMMBBO.', '.OBBOOOOOOOBBO.', '..OOO.....OOO..'],
     // 풀린 두루마리 꼬리: 큰 두루마리에서 글줄이 적힌 종이가 내려온다
-    { x: 13, y: 0, rows: ['.OOOOO.', 'OLLLLLO', 'OLSSSLO', 'OLSLSLO', 'OLSSSLO', 'OLLLLLO', '.OOOOO.', '.OLLO..', '.OLSO..', '.OLLO..', '.OLSO..', 'OLLO...', 'OOO....'] },
+    { x: 13, y: -2, rows: ['.OOOOO.', 'OLLLLLO', 'OLSSSLO', 'OLSLSLO', 'OLSSSLO', 'OLLLLLO', '.OOOOO.', '.OLLO..', '.OLSO..', '.OLLO..', '.OLSO..', '.OLLO..', 'OLLO...', 'OOO....'] },
     {
       ...SCH_E,
       sparkle: '#eef2ff',
-      back: awake(function (g, a, t) {
-        // 머리 뒤를 도는 글자 셋 (뒤로 돌 때 옅어진다)
-        for (let k = 0; k < 3; k++) {
-          const ang = t * 0.9 + (k * Math.PI * 2) / 3;
-          this.pattern(GLYPHS[k], a.hx + Math.cos(ang) * 16 - 1, a.top + 1 + Math.sin(ang) * 6, { X: Math.sin(ang) > 0 ? '#6f8bff' : '#b9c6ff' }, false);
-        }
+      back: awake(function (g, a) {
+        const m = { O: g.c.outline, L: g.c.light, S: g.c.stripe || g.c.shade };
+        this.pattern(PAGES, a.left - 4, a.top + 2, m, false);
+        this.pattern(mir(PAGES), a.right, a.top + 2, m, false);
       }),
       mark: glasses,
     },
@@ -50399,9 +50387,11 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
     },
   );
 
-  /* ── 톱니: 안테나 · 볼트 → 태엽(머리 양옆에서 도는 톱니 · 등의 태엽 열쇠 · 용수철 꼬리, 효과는 옆으로 새는 김)
-   *        → 강철(갑옷 어깨 · 눈 위 바이저 · 머리 톱니 · 끝에 플러그가 달린 마디 꼬리, 효과는 플러그 불꽃) ──
-   * 2026-12-22: 옷 위에 그려지던 가슴 불빛 · 코어, 몸에 붙지 않은 추진기 · 도는 톱니를 걷어 냈다. 태엽으로 감던 몸이 3단계에선 플러그로 충전한다 */
+  /* ── 톱니: 안테나 · 볼트 → 태엽(호리호리하게 키가 큰 몸 · 머리 양옆으로 튀어나와 도는 톱니 · 등의 태엽 열쇠 · 용수철 꼬리)
+   *        → 강철(어깨 넓은 큰 몸 · 몸 밖으로 튀어나온 갑옷 어깨 · 머리 위로 솟은 큰 톱니 볏 · 끝에 플러그가 달린 마디 꼬리) ──
+   * 2026-12-22: 옷 위에 그려지던 가슴 불빛 · 코어, 몸에 붙지 않은 추진기 · 도는 톱니를 걷어 냈다. 태엽으로 감던 몸이 3단계에선 플러그로 충전한다
+   * 2026-12-30: 포켓몬 3단 진화처럼. 전엔 세 단계 몸이 거의 같아 얼굴 위의 톱니 무늬와 바이저로만 달랐고, 바이저는 고글 코스튬처럼 보였다.
+   * 2단계는 가늘고 길게, 3단계는 넓고 크게. 바이저 · 김 · 불꽃은 뺐다 */
   const MET = { K: '#4d5661', k: '#9aa5b3', Y: GOLD, y: '#d9a21f', C: '#5fe3ff', R: '#ff5a5a', W: '#ffffff', O: '#2c333c' };
   const GEAR_HEAD = ['.OBBBBBBBBBBBO.', '.OBBBBBBBBBBBO.', '.OBBBBBBBBBBBO.', '.OBBBBBBBBBBBO.', '.OBBBBBBBBBBBO.', '.OBBBBBBBBBBBO.', '..OOOOOOOOOOO..'];
   const GEAR_FEET = ['.OBBOOBBBOOBBO.', '..OO..OOO..OO..'];
@@ -50414,54 +50404,48 @@ for (const lang of Object.keys(UI)) Object.assign(I.UI[lang], UI[lang]);
     this.rect(a.hx, a.top - 3, 1, 3, MET.K);
     this.pattern(['.R.', 'RRR', '.R.'], a.hx - 1, a.top - 6, { R: per(t, 1.6, 0.8) ? MET.R : '#8a2f2f' }, false);
   }
-  // 머리 양옆(눈 높이)에 박혀 반 박자씩 도는 톱니. 이마 볼트는 그대로
-  function cogs(g, a, t) {
-    const R = Math.floor(t * 3) % 2 ? ['k.k', '.K.', 'k.k'] : ['.k.', 'kKk', '.k.'];
-    this.pattern(R, a.left - 1, a.ey, MET);
-    this.pattern(R, a.right - 1, a.ey, MET);
-    this.pattern(['kkk', 'kKk', 'kkk'], a.hx - 1, a.top + 1, MET);
-  }
   const gear1 = form([...GEAR_HEAD, '.OBBSMMMMMSBBO.', ...GEAR_FEET], { x: 13, y: 5, rows: ['.OOO', '.OLO', '.OOO', 'OBO.', 'OBO.', 'OO..'] }, { mark: marks(gearBolts, antenna) });
-  // 태엽: 볼 볼트가 머리 양옆의 도는 톱니가 되고, 안테나 자리에 태엽 열쇠가 꽂혀 돌고, 꼬리는 마디진 용수철이 된다. 어깨가 넓어진다
+  // 머리 양옆(눈 높이)에 박혀 반 박자씩 도는 톱니: 머리 밖으로 튀어나온 톱니 (몸 뒤에)
+  const COG = [['.OO.OO.', 'OkkkkkO', '.OkKkO.', 'OkkkkkO', '.OO.OO.'], ['..OOO..', '.OkkkO.', 'OkkKkkO', '.OkkkO.', '..OOO..']];
+  const cogs = awake(function (g, a, t) {
+    const m = { O: MET.O, k: MET.k, K: MET.K }, R = COG[Math.floor(t * 3) % 2];
+    this.pattern(R, a.left - 4, a.ey - 2, m, false);
+    this.pattern(R, a.right - 2, a.ey - 2, m, false);
+  });
+  function foreBolt(g, a) { this.pattern(['kkk', 'kKk', 'kkk'], a.hx - 1, a.top + 1, MET); }
+  // 태엽: 다리가 두 마디 길어지고 허리가 잘록해진다. 볼 볼트가 머리 양옆으로 튀어나온 도는 톱니가 되고, 안테나 자리에 태엽 열쇠가 꽂혀 돌고, 꼬리는 마디진 용수철이 된다
   const gear2 = form(
-    [...GEAR_HEAD, 'OBBBSMMMMMSBBBO', '.OBBSMMMMMSBBO.', ...GEAR_FEET],
-    { x: 13, y: 2, rows: ['.OOO.', '.OLO.', '.OOO.', '..O..', 'OOOOO', 'OLLLO', 'OOOOO', 'OLLLO', 'OOOOO', '.OBO.', 'OBO..', 'OO...'] },
+    [...GEAR_HEAD, '...OBSMMMSBO...', '...OBSMMMSBO...', '...OBBOOOBBO...', '...OBO...OBO...', '....OO...OO....'],
+    { x: 12, y: 0, rows: ['.OOO.', '.OLO.', '.OOO.', '..O..', 'OOOOO', 'OLLLO', 'OOOOO', 'OLLLO', 'OOOOO', 'OLLLO', 'OOOOO', '.OBO.', 'OBO..', 'OO...'] },
     {
-      // 등에 꽂힌 태엽 열쇠가 돈다
       back: awake(function (g, a, t) {
+        cogs.call(this, g, a, t);
+        // 등에 꽂힌 태엽 열쇠가 돈다
         const flat = per(t, 1.2, 0.3) || per(t + 0.6, 1.2, 0.3);
         this.pattern(
           flat ? ['....O....', '...OYO...', '...OYO...', '...OYO...', '...OYO...', '....Y....', '....Y....', '....Y....'] : ['.OOO.OOO.', 'OYYYOYYYO', 'OY.YOY.YO', 'OYYYOYYYO', '.OOOYOOO.', '....Y....', '....Y....', '....Y....'],
           a.hx - 4, a.top - 8, MET, false,
         );
       }),
-      mark: cogs,
-      // 효과 하나: 옆으로 새는 김
-      top: awake(function (g, a, t) {
-        const p = (t * 0.6) % 1;
-        if (p < 0.6) this.pattern(['.W', 'WW'], a.left - 3 - Math.round(p * 4), a.neck - 1 - Math.round(p * 5), { W: 'rgba(255,255,255,0.8)' }, false);
-      }),
+      mark: foreBolt,
     },
   );
-  // 강철: 어깨에 갑옷 판이 생기고, 눈 위로 바이저가 지나가고, 용수철 꼬리가 마디진 꼬리가 되어 끝에 플러그가 달린다. 효과는 플러그 끝 불꽃 하나
+  // 강철: 어깨가 넓어져 몸이 머리보다 커지고 갑옷 판이 몸 밖으로 튀어나온다. 머리 위로 큰 톱니가 볏처럼 솟고(귀 사이), 용수철 꼬리가 마디진 꼬리가 되어 끝에 플러그가 달린다
+  const PAULDRON = ['OOOO', 'OKkk', 'OKKk', 'OKKK', 'OOOO'];
+  const COG_CREST = ['..O...O...O..', '.OkO.OkO.OkO.', 'OkkkOkkkOkkkO', '.OkkkkkkkkkO.', '..OkkkKkkkO..', '...OkkkkkO...'];
   const gear3 = form(
-    [...GEAR_HEAD, 'OOBBSMMMMMSBBOO', 'OBBBSMMMMMSBBBO', 'OBBSSMMMMMSSBBO', ...GEAR_FEET],
-    { x: 13, y: 0, rows: ['.O.O.', '.O.O.', 'OOOOO', 'OLLLO', 'OLLLO', '.OLO.', '.OSO.', 'OBO..', 'OSO..', '.OBO.', '.OSO.', 'OBO..', 'OO...'] },
+    [...GEAR_HEAD, 'OOBBSMMMMMSBBOO', 'OSSBSMMMMMSBSSO', 'OSSBBSMMMSBBSSO', ...GEAR_FEET],
+    { x: 13, y: -1, rows: ['.O.O.', '.O.O.', 'OOOOO', 'OLLLO', 'OLLLO', '.OLO.', '.OSO.', 'OBO..', 'OSO..', '.OBO.', '.OSO.', 'OBO..', 'OSO..', 'OO...'] },
     {
       sparkle: '#e8f6ff',
-      mark: marks(cogs, awake(function (g, a, t) {
-        // 눈 위를 훑는 바이저, 플러그 (꼬리 끝 칸에 칠한다)
-        const x0 = a.eyeL - 1, w = a.eyeR + a.ew + 1 - x0;
-        this.rect(x0, a.ey - 2, w, 1, MET.C);
-        this.px(x0 + (Math.floor(t * 8) % w), a.ey - 2, MET.W);
-        onTail.call(this, g, ['.Y.Y.', '.y.y.', 'KKKKK', 'KkkkK', 'KkCkK'], MET);
-      })),
-      // 효과 하나: 플러그 끝에서 가끔 튀는 불꽃
-      top: awake(function (g, a, t) {
-        if (!g.tailAt || !per(t, 1.7, 0.25)) return;
-        const p = g.tailAt(2, 0);
-        this.pattern(Math.floor(t * 12) % 2 ? ['Y.Y', '.W.', 'Y.Y'] : ['.Y.', 'YWY', '.Y.'], p.x - 1, p.y - 3, MET, false);
+      back: awake(function (g, a, t) {
+        const m = { O: MET.O, K: MET.K, k: MET.k };
+        cogs.call(this, g, a, t);
+        this.pattern(COG_CREST, a.hx - 6, a.earTop - 5, m, false);
+        this.pattern(PAULDRON, a.left - 3, a.neck - 1, m, false);
+        this.pattern(mir(PAULDRON), a.right, a.neck - 1, m, false);
       }),
+      mark: marks(foreBolt, awake(function (g) { onTail.call(this, g, ['.Y.Y.', '.y.y.', 'KKKKK', 'KkkkK', 'KkCkK'], MET); })),
     },
   );
 
